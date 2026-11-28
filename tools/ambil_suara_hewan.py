@@ -40,7 +40,7 @@ LOUDNESS = -18
 
 
 def ambil(url: str) -> bytes:
-    for _ in range(8):
+    for _ in range(40):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
                 return r.read()
