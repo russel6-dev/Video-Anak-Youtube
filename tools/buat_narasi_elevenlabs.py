@@ -11,6 +11,7 @@ Pemakaian:
   python tools/buat_narasi_elevenlabs.py              # hanya kalimat yang berubah
   python tools/buat_narasi_elevenlabs.py merah-nama   # paksa buat ulang kalimat tertentu
   python tools/buat_narasi_elevenlabs.py --semua      # paksa buat ulang semuanya
+  python tools/buat_narasi_elevenlabs.py --proyek hewan   # video hewan (default: warna)
 
 Hanya butuh Python 3 (tanpa paket tambahan) dan ffmpeg.
 """
@@ -26,10 +27,20 @@ import urllib.request
 from pathlib import Path
 
 AKAR = Path(__file__).resolve().parent.parent
-NASKAH = AKAR / "src" / "data" / "naskah.json"
-DURASI = AKAR / "src" / "data" / "durasi-narasi.json"
-CACHE = AKAR / "tools" / "narasi-cache.json"
-KELUARAN = AKAR / "public" / "narasi"
+# Tiap video punya naskah, folder suara, dan file durasi sendiri.
+#   python tools/buat_narasi_elevenlabs.py --proyek hewan
+PROYEK = {
+    "warna": dict(naskah="naskah.json", durasi="durasi-narasi.json", cache="narasi-cache.json", folder="narasi"),
+    "hewan": dict(naskah="naskah-hewan.json", durasi="durasi-narasi-hewan.json", cache="narasi-cache-hewan.json", folder="narasi-hewan"),
+}
+_nama_proyek = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--proyek=")), None)
+if "--proyek" in sys.argv:
+    _nama_proyek = sys.argv[sys.argv.index("--proyek") + 1]
+_p = PROYEK[_nama_proyek or "warna"]
+NASKAH = AKAR / "src" / "data" / _p["naskah"]
+DURASI = AKAR / "src" / "data" / _p["durasi"]
+CACHE = AKAR / "tools" / _p["cache"]
+KELUARAN = AKAR / "public" / _p["folder"]
 
 # ---- Pengaturan suara ----
 SUARA_ID = "cgSgspJ2msm6clMCkdW9"   # Jessica - Playful, Bright, Warm
@@ -117,7 +128,7 @@ def durasi_mp3(path: Path) -> float:
 
 def main():
     naskah = {k: v for k, v in json.loads(NASKAH.read_text()).items() if not k.startswith("_")}
-    argumen = [a for a in sys.argv[1:] if not a.startswith("--")]
+    argumen = [a for a in sys.argv[1:] if not a.startswith("--") and a not in PROYEK]
     paksa_semua = "--semua" in sys.argv
     tidak_dikenal = set(argumen) - set(naskah)
     if tidak_dikenal:

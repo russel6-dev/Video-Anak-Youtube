@@ -6,7 +6,13 @@ import type { TimingIntro } from "../data/timeline";
 import { DAFTAR_WARNA } from "../data/warna";
 import { fontFamily } from "../fonts";
 
-export const Intro: React.FC<{ judul: string; timing: TimingIntro }> = ({ judul, timing }) => {
+export const Intro: React.FC<{
+  judul: string;
+  timing: TimingIntro;
+  subjudul?: string;
+  warnaGelembung?: string;
+  children?: React.ReactNode;
+}> = ({ judul, timing, subjudul = "Ayo kenali warna-warni di sekitar kita!", warnaGelembung = "#FFB300", children }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const huruf = judul.split("");
@@ -15,7 +21,7 @@ export const Intro: React.FC<{ judul: string; timing: TimingIntro }> = ({ judul,
 
   return (
     <AbsoluteFill style={{ background: "linear-gradient(180deg, #FFF8E1 0%, #E1F5FE 100%)", fontFamily }}>
-      <Gelembung warna="#FFB300" seed="intro" />
+      <Gelembung warna={warnaGelembung} seed="intro" />
       <Efek nama="ting" frame={huruf.length * 3 + 8} volume={0.35} />
       <Narasi klip={timing.narasi} />
       <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", flexDirection: "column" }}>
@@ -51,9 +57,10 @@ export const Intro: React.FC<{ judul: string; timing: TimingIntro }> = ({ judul,
             transform: `scale(${subMuncul})`,
           }}
         >
-          Ayo kenali warna-warni di sekitar kita!
+          {subjudul}
         </div>
       </AbsoluteFill>
+      {children}
     </AbsoluteFill>
   );
 };

@@ -34,17 +34,24 @@ const JEDA = {
   outroAkhir: 45,
 };
 
-const durasiDetik = durasiNarasi as Record<string, number>;
+/** Membuat fungsi pembuat Klip dari peta durasi (detik) & folder audio di public/. */
+export const pembuatKlip =
+  (durasiDetik: Record<string, number>, folder: string, petunjuk: string) =>
+  (id: string, mulai: number): Klip => {
+    const d = durasiDetik[id];
+    if (d === undefined) {
+      throw new Error(`Audio "${id}" belum dibuat. Jalankan: ${petunjuk}`);
+    }
+    return { id, src: `${folder}/${id}.mp3`, mulai, durasi: Math.ceil(d * FPS) };
+  };
 
-const klip = (id: string, mulai: number): Klip => {
-  const d = durasiDetik[id];
-  if (d === undefined) {
-    throw new Error(`Narasi "${id}" belum dibuat. Jalankan: python tools/buat_narasi.py`);
-  }
-  return { id, src: `narasi/${id}.mp3`, mulai, durasi: Math.ceil(d * FPS) };
-};
+const klip = pembuatKlip(
+  durasiNarasi as Record<string, number>,
+  "narasi",
+  "python tools/buat_narasi_elevenlabs.py",
+);
 
-const akhir = (k: Klip) => k.mulai + k.durasi;
+export const akhir = (k: Klip) => k.mulai + k.durasi;
 
 export const buatTimeline = (daftarWarna: Warna[]): Timeline => {
   const narasiIntro = klip("intro", JEDA.introMulai);
