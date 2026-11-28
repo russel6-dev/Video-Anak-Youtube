@@ -22,19 +22,13 @@
     "maks": 3.0
   },
   "kudanil": {
-    "file": "File:Hippopotamus sound effect.wav",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Hippopotamus_sound_effect.wav?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "lisensi": "CC0",
-    "pembuat": "Zagzav12",
-    "mulai": "auto",
+    "elevenlabs": "hippopotamus grunting and honking call, deep wheezy laugh-like honks, close up, no background noise",
+    "durasi_buat": 3.5,
     "maks": 3.0
   },
   "kuda": {
-    "file": "File:Wiehern.ogg",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Wiehern.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "lisensi": "Public domain",
-    "pembuat": "Hü.",
-    "mulai": "auto",
+    "elevenlabs": "a horse neighing whinny, clear and close up, no background noise",
+    "durasi_buat": 3.5,
     "maks": 3.0
   },
   "panda": {
@@ -44,27 +38,18 @@
     "mulai": 0
   },
   "beruang": {
-    "file": "File:Yellowstone sound library - Grizzly Bear vocalizations - 001.mp3",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Yellowstone_sound_library_-_Grizzly_Bear_vocalizations_-_001.mp3?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "lisensi": "Public domain",
-    "pembuat": "NPS &amp; MSU Acoustic Atlas / Jennifer Jerrett",
-    "mulai": "auto",
+    "elevenlabs": "a brown bear growling roar, deep and clear, close up, no background noise",
+    "durasi_buat": 3.5,
     "maks": 3.0
   },
   "harimau": {
-    "file": "File:439280 schots angry-tiger.wav",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/439280_schots_angry-tiger.wav?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "lisensi": "CC0",
-    "pembuat": "schots",
-    "mulai": "auto",
+    "elevenlabs": "a tiger roaring once, powerful clear roar, close up, no background noise",
+    "durasi_buat": 3.5,
     "maks": 3.0
   },
   "serigala": {
-    "file": "File:Wolf howls.ogg",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Wolf_howls.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "lisensi": "Public domain",
-    "pembuat": "tidak diketahui",
-    "mulai": "auto",
+    "elevenlabs": "a single wolf howling at night, long clear howl, no background noise",
+    "durasi_buat": 3.5,
     "maks": 3.0
   },
   "koala": {
