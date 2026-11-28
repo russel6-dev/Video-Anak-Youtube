@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { BalonSuara, IkonSpeaker } from "../../components/BalonSuara";
-import { Gelembung } from "../../components/Gelembung";
+import { LatarHabitat } from "../../components/LatarHabitat";
 import { Hewan } from "../../components/Hewan";
 import { Efek, Narasi } from "../../components/Narasi";
 import type { Hewan as DataHewan } from "../../data/hewan";
@@ -30,7 +30,7 @@ export const AdeganHewan: React.FC<{ hewan: DataHewan; timing: TimingHewan }> = 
 
   return (
     <AbsoluteFill style={{ backgroundColor: hewan.latar, fontFamily }}>
-      <Gelembung warna={hewan.warna} seed={hewan.id} jumlah={10} />
+      <LatarHabitat habitat={hewan.habitat} seed={hewan.id} />
       <Efek nama="pop" frame={MUNCUL} volume={0.4} />
       <Narasi klip={timing.nama} />
       <Narasi klip={timing.english} />

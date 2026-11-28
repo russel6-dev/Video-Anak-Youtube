@@ -1,0 +1,34 @@
+{
+  "kucing": {
+    "judul": "File:Meow of a pleading cat.oga",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Meow_of_a_pleading_cat.oga?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "lisensi": "Public domain",
+    "pembuat": "Heismark",
+    "halaman": "https://commons.wikimedia.org/wiki/File%3AMeow_of_a_pleading_cat.oga",
+    "sumber": "File:Meow of a pleading cat.oga"
+  },
+  "anjing": {
+    "judul": "ElevenLabs Sound Effects",
+    "url": "",
+    "halaman": "",
+    "lisensi": "ElevenLabs (lihat syarat paket)",
+    "pembuat": "AI: \"a small friendly dog barking twice, clear, close up, no background noise\"",
+    "sumber": "a small friendly dog barking twice, clear, close up, no background noise"
+  },
+  "panda": {
+    "judul": "ElevenLabs Sound Effects",
+    "url": "",
+    "halaman": "",
+    "lisensi": "ElevenLabs (lihat syarat paket)",
+    "pembuat": "AI: \"giant panda bleating, cute high pitched animal call, close up, no background noise\"",
+    "sumber": "giant panda bleating, cute high pitched animal call, close up, no background noise"
+  },
+  "koala": {
+    "judul": "ElevenLabs Sound Effects",
+    "url": "",
+    "halaman": "",
+    "lisensi": "ElevenLabs (lihat syarat paket)",
+    "pembuat": "AI: \"male koala bellowing grunt call, close up, no background noise\"",
+    "sumber": "male koala bellowing grunt call, close up, no background noise"
+  }
+}

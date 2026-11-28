@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import { useCurrentFrame } from "remotion";
 import type { IdHewan } from "../data/hewan";
 
@@ -15,16 +15,85 @@ type Props = {
  */
 export const Hewan: React.FC<Props> = ({ hewan, ukuran = 420, bicara = 0 }) => {
   const frame = useCurrentFrame();
+  const awalan = "h" + useId().replace(/[^a-zA-Z0-9]/g, "");
   // kedip ±3 detik sekali, dengan offset berbeda per hewan
   const offset = hewan.length * 17;
   const fase = (frame + offset) % 95;
   const kedip = fase < 3 ? 0.12 : 1;
   const ctx: Ctx = { kedip, bicara, frame };
+
+  // Lapisan "3D": setiap warna isi diganti gradasi radial (terang di kiri-atas,
+  // gelap di tepi) + garis tepi sedikit lebih gelap.
+  const warna = new Map<string, string>();
+  const gradien = (hex: string) => {
+    const id = `${awalan}-${hex.slice(1)}`;
+    warna.set(hex, id);
+    return `url(#${id})`;
+  };
+  const gambar = beriVolume(GAMBAR[hewan](ctx), gradien);
+
   return (
     <svg width={ukuran} height={ukuran} viewBox="0 0 200 200" style={{ overflow: "visible" }}>
-      {GAMBAR[hewan](ctx)}
+      <defs>
+        {[...warna].map(([hex, id]) => (
+          <radialGradient key={id} id={id} cx="0.38" cy="0.3" r="0.8">
+            <stop offset="0%" stopColor={campur(hex, "#ffffff", 0.38)} />
+            <stop offset="55%" stopColor={hex} />
+            <stop offset="100%" stopColor={campur(hex, "#000000", 0.22)} />
+          </radialGradient>
+        ))}
+        <filter id={`${awalan}-blur`} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" />
+        </filter>
+      </defs>
+      {/* bayangan di tanah */}
+      <ellipse cx={100} cy={206} rx={62} ry={9} fill="#000" opacity={0.18} filter={`url(#${awalan}-blur)`} />
+      {gambar}
+      {/* kilau lembut di kepala */}
+      <ellipse
+        cx={76}
+        cy={66}
+        rx={20}
+        ry={10}
+        fill="#fff"
+        opacity={0.28}
+        transform="rotate(-28 76 66)"
+        filter={`url(#${awalan}-blur)`}
+      />
     </svg>
   );
+};
+
+/** Campur dua warna hex (t=0 → a, t=1 → b). */
+const campur = (a: string, b: string, t: number) => {
+  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [p(a), p(b)];
+  return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("");
+};
+
+/**
+ * Telusuri gambar: ganti isi warna polos menjadi gradasi & tambah garis tepi.
+ * Mata, mulut, dan pipi dibiarkan (sudah punya gaya sendiri).
+ */
+const beriVolume = (node: React.ReactNode, gradien: (hex: string) => string): React.ReactNode => {
+  if (Array.isArray(node)) return node.map((n) => beriVolume(n, gradien));
+  if (!React.isValidElement(node)) return node;
+  const tipe = node.type;
+  if (typeof tipe === "function") {
+    if (tipe === Mata || tipe === Mulut || tipe === Pipi) return node;
+    return beriVolume((tipe as (p: unknown) => React.ReactNode)(node.props), gradien);
+  }
+  const props = node.props as { fill?: string; stroke?: string; children?: React.ReactNode };
+  const ubah: Record<string, unknown> = {};
+  if (tipe !== "line" && typeof props.fill === "string" && /^#[0-9a-f]{6}$/i.test(props.fill)) {
+    ubah.fill = gradien(props.fill);
+    if (!props.stroke) {
+      ubah.stroke = campur(props.fill, "#000000", 0.3);
+      ubah.strokeWidth = 1.2;
+    }
+  }
+  if (props.children !== undefined) ubah.children = beriVolume(props.children, gradien);
+  return React.cloneElement(node, ubah);
 };
 
 type Ctx = { kedip: number; bicara: number; frame: number };
@@ -39,9 +108,11 @@ const Mata: React.FC<{ x: number; y: number; k: number; r?: number; pupil?: stri
   pupil = "#222",
 }) => (
   <g transform={`translate(${x} ${y}) scale(1 ${k}) translate(${-x} ${-y})`}>
-    <circle cx={x} cy={y} r={r} fill="#fff" />
-    <circle cx={x + 1.5} cy={y + 1} r={r * 0.6} fill={pupil} />
-    <circle cx={x + 3.5} cy={y - 2.5} r={r * 0.22} fill="#fff" />
+    <circle cx={x} cy={y} r={r} fill="#fff" stroke="#00000033" strokeWidth={1} />
+    <circle cx={x + 1.5} cy={y + 1} r={r * 0.62} fill={pupil} />
+    <circle cx={x + 1.5} cy={y + 1} r={r * 0.34} fill="#111" />
+    <circle cx={x + 3.8} cy={y - 2.8} r={r * 0.24} fill="#fff" />
+    <circle cx={x - 1.5} cy={y + 3.5} r={r * 0.1} fill="#fff" opacity={0.8} />
   </g>
 );
 
