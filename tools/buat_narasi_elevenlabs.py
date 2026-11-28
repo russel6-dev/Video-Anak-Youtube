@@ -54,6 +54,12 @@ SEED_KHUSUS = {
     "merah-nama": 42,
     "oranye-kalimat": 42,
     "outro-oranye": 99,
+    # video hewan (dicek pemeriksa dengan Whisper medium + small)
+    "outro-serigala": 7,
+    "outro-beruang": 7,
+    "outro-kuda": 7,
+    "kudanil-suara": 7,
+    "burung-suara": 7,
 }
 LOUDNESS = -16                      # target LUFS
 

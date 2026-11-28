@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, random, useCurrentFrame } from "remotion";
 
-export type Habitat = "taman" | "padang" | "kolam" | "bambu" | "hutan" | "rimba" | "malam" | "pohon";
+export type Habitat = "taman" | "padang" | "kolam" | "bambu" | "hutan" | "rimba" | "malam" | "pohon" | "halaman";
 
 /**
  * Latar belakang bergaya kartun dengan kedalaman: langit bergradasi, awan bergerak,
@@ -11,8 +11,8 @@ export type Habitat = "taman" | "padang" | "kolam" | "bambu" | "hutan" | "rimba"
 export const LatarHabitat: React.FC<{ habitat: Habitat; seed: string }> = ({ habitat, seed }) => {
   const frame = useCurrentFrame();
   const malam = habitat === "malam";
-  const langit = malam ? ["#1A237E", "#5C6BC0"] : habitat === "rimba" ? ["#B2EBF2", "#E0F7FA"] : ["#81D4FA", "#E1F5FE"];
-  const bukitJauh = malam ? "#3949AB" : "#A5D6A7";
+  const langit = malam ? ["#1A237E", "#5C6BC0"] : habitat === "rimba" ? ["#B2EBF2", "#E0F7FA"] : habitat === "halaman" ? ["#FFB74D", "#FFF3E0"] : ["#81D4FA", "#E1F5FE"];
+  const bukitJauh = malam ? "#3949AB" : habitat === "halaman" ? "#C5E1A5" : "#A5D6A7";
   const bukitDekat = malam ? "#283593" : habitat === "padang" ? "#9CCC65" : "#81C784";
   const tanah = malam ? "#1B5E20" : habitat === "padang" ? "#7CB342" : "#66BB6A";
 
@@ -76,6 +76,8 @@ export const LatarHabitat: React.FC<{ habitat: Habitat; seed: string }> = ({ hab
 
         {/* bukit jauh & dekat */}
         <path d="M0 640 Q 300 520 640 620 T 1280 600 T 1920 610 V1080 H0 Z" fill={bukitJauh} opacity={0.85} />
+        {/* kabut lembut di cakrawala (di belakang properti) untuk kesan kedalaman */}
+        <rect y={600} width={1920} height={80} fill="#fff" opacity={malam ? 0.05 : 0.18} filter={`url(#lembut-${seed})`} />
         <path d="M0 740 Q 420 610 900 720 T 1920 700 V1080 H0 Z" fill={bukitDekat} />
 
         {/* properti habitat (di belakang hewan) */}
@@ -85,6 +87,7 @@ export const LatarHabitat: React.FC<{ habitat: Habitat; seed: string }> = ({ hab
         {habitat === "bambu" && <Bambu frame={frame} />}
         {habitat === "pohon" && <PohonEukaliptus />}
         {(habitat === "taman" || habitat === "padang") && <Pagar padang={habitat === "padang"} />}
+        {habitat === "halaman" && <RumahAnjing />}
 
         {/* tanah */}
         <path d="M0 830 Q 960 790 1920 830 V1080 H0 Z" fill={`url(#tanah-${seed})`} />
@@ -113,6 +116,7 @@ export const LatarHabitat: React.FC<{ habitat: Habitat; seed: string }> = ({ hab
         {Array.from({ length: 26 }).map((_, i) => {
           const x = random(`${seed}rx${i}`) * 1920;
           const y = 860 + random(`${seed}ry${i}`) * 200;
+          if (habitat === "kolam" && ((x - 560) / 560) ** 2 + ((y - 960) / 125) ** 2 < 1) return null;
           const goyang = Math.sin(frame / 12 + i) * 3;
           const bunga = !malam && i % 4 === 0;
           return (
@@ -141,8 +145,6 @@ export const LatarHabitat: React.FC<{ habitat: Habitat; seed: string }> = ({ hab
             </g>
           );
         })}
-        {/* kabut lembut di cakrawala untuk kesan kedalaman */}
-        <rect y={600} width={1920} height={80} fill="#fff" opacity={malam ? 0.05 : 0.18} filter={`url(#lembut-${seed})`} />
       </svg>
     </AbsoluteFill>
   );
@@ -221,5 +223,30 @@ const Pagar: React.FC<{ padang: boolean }> = ({ padang }) => (
     })}
     <rect x={padang ? 1130 : 1280} y={padang ? 730 : 720} width={padang ? 800 : 640} height={18} rx={8} fill="#BCAAA4" />
     <rect x={padang ? 1130 : 1280} y={padang ? 780 : 770} width={padang ? 800 : 640} height={18} rx={8} fill="#BCAAA4" />
+  </g>
+);
+
+/** Halaman rumah: rumah anjing, tali jemuran kecil, tulang & bola di tanah. */
+const RumahAnjing: React.FC = () => (
+  <g>
+    {/* pohon rindang di kiri belakang */}
+    <rect x={60} y={560} width={40} height={270} rx={14} fill="#795548" />
+    {[[80, 520, 120], [10, 590, 80], [160, 590, 85]].map(([x, y, r], i) => (
+      <circle key={i} cx={x} cy={y} r={r} fill={i ? "#7CB342" : "#8BC34A"} />
+    ))}
+    {/* rumah anjing di kanan */}
+    <g transform="translate(1560 600)">
+      <rect x={0} y={80} width={300} height={170} rx={10} fill="#E57373" stroke="#C62828" strokeWidth={4} />
+      {[110, 140, 170, 200, 230].map((y) => (
+        <line key={y} x1={4} y1={y} x2={296} y2={y} stroke="#EF9A9A" strokeWidth={3} />
+      ))}
+      <polygon points="-30,95 150,-20 330,95" fill="#5D4037" stroke="#3E2723" strokeWidth={4} strokeLinejoin="round" />
+      <path d="M 95 250 V 175 A 55 55 0 0 1 205 175 V 250 Z" fill="#3E2723" />
+      <rect x={110} y={52} width={80} height={30} rx={8} fill="#FFF8E1" stroke="#8D6E63" strokeWidth={3} />
+      <circle cx={150} cy={67} r={8} fill="#8D6E63" />
+    </g>
+    {/* mangkuk makan */}
+    <path d="M 1430 840 h 90 l -12 30 h -66 Z" fill="#42A5F5" stroke="#1565C0" strokeWidth={3} />
+    <ellipse cx={1475} cy={840} rx={45} ry={8} fill="#A1887F" />
   </g>
 );

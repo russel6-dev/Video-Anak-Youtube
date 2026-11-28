@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { Hewan } from "../../components/Hewan";
 import { Efek, Narasi } from "../../components/Narasi";
 import type { Hewan as DataHewan } from "../../data/hewan";
@@ -8,7 +8,12 @@ import { fontFamily } from "../../fonts";
 
 export const OutroHewan: React.FC<{ daftar: DataHewan[]; timing: TimingOutroHewan }> = ({ daftar, timing }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
+  // akhir video: memudar lembut ke putih
+  const pudar = interpolate(frame, [durationInFrames - 20, durationInFrames - 1], [1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
   const judul = spring({ frame: frame - timing.buka.mulai, fps, config: { damping: 10 } });
   const tutup = spring({ frame: frame - timing.tutup.mulai, fps, config: { damping: 10 } });
 
@@ -19,6 +24,7 @@ export const OutroHewan: React.FC<{ daftar: DataHewan[]; timing: TimingOutroHewa
         fontFamily,
         alignItems: "center",
         paddingTop: 50,
+        opacity: pudar,
       }}
     >
       <Narasi klip={timing.buka} />
@@ -40,8 +46,8 @@ export const OutroHewan: React.FC<{ daftar: DataHewan[]; timing: TimingOutroHewa
           display: "grid",
           gridTemplateColumns: "repeat(5, 300px)",
           columnGap: 40,
-          rowGap: 10,
-          marginTop: 30,
+          rowGap: 30,
+          marginTop: 40,
         }}
       >
         {daftar.map((h, i) => {
@@ -50,11 +56,20 @@ export const OutroHewan: React.FC<{ daftar: DataHewan[]; timing: TimingOutroHewa
           const aktif = frame >= k.mulai && frame < k.mulai + k.durasi;
           return (
             <div key={h.id} style={{ display: "flex", flexDirection: "column", alignItems: "center", opacity: s }}>
-              <div style={{ transform: `scale(${s * (aktif ? 1.15 : 1)}) translateY(${Math.sin(frame / 7 + i) * 6}px)` }}>
+              {/* hewan aktif membesar ke atas (titik tumpu di bawah) agar tidak menutupi namanya */}
+              <div
+                style={{
+                  transformOrigin: "50% 100%",
+                  transform: `translateY(${(aktif ? -16 : 0) + Math.sin(frame / 7 + i) * 6}px) scale(${s * (aktif ? 1.15 : 1)})`,
+                  marginBottom: 18,
+                }}
+              >
                 <Hewan hewan={h.id} ukuran={210} bicara={aktif ? 0.6 : 0} />
               </div>
-              <div style={{ fontSize: 42, fontWeight: 700, color: h.warna, marginTop: 4, lineHeight: 1.1 }}>{h.nama}</div>
-              <div style={{ fontSize: 34, fontWeight: 600, color: "#78909C", lineHeight: 1.1 }}>{h.english}</div>
+              <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center" }}>
+                <div style={{ fontSize: 42, fontWeight: 700, color: h.warna, lineHeight: 1.1 }}>{h.nama}</div>
+                <div style={{ fontSize: 34, fontWeight: 600, color: "#78909C", lineHeight: 1.1 }}>{h.english}</div>
+              </div>
             </div>
           );
         })}

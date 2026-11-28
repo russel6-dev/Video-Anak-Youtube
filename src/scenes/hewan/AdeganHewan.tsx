@@ -27,6 +27,8 @@ export const AdeganHewan: React.FC<{ hewan: DataHewan; timing: TimingHewan }> = 
   const goyang = bersuara ? Math.sin(frame / 2) * 3 : 0;
   const lompat = Math.abs(Math.sin(frame / 10)) * -18;
   const denyut = 1 + Math.sin(frame / 7) * 0.03;
+  // di latar malam, teks gelap sulit dibaca: pakai isi terang dengan garis tepi gelap
+  const malam = hewan.habitat === "malam";
 
   return (
     <AbsoluteFill style={{ backgroundColor: hewan.latar, fontFamily }}>
@@ -62,8 +64,8 @@ export const AdeganHewan: React.FC<{ hewan: DataHewan; timing: TimingHewan }> = 
             style={{
               fontSize: hewan.nama.length > 7 ? 170 : 210,
               fontWeight: 700,
-              color: hewan.warna,
-              WebkitTextStroke: "10px white",
+              color: malam ? "#FFFFFF" : hewan.warna,
+              WebkitTextStroke: malam ? `10px ${hewan.warna}` : "10px white",
               paintOrder: "stroke fill",
               textShadow: "0 10px 0 rgba(0,0,0,0.12)",
               transform: `scale(${namaMasuk * denyut})`,
@@ -78,8 +80,9 @@ export const AdeganHewan: React.FC<{ hewan: DataHewan; timing: TimingHewan }> = 
               marginTop: 30,
               fontSize: 84,
               fontWeight: 600,
-              color: "white",
-              background: hewan.warna,
+              color: malam ? hewan.warna : "white",
+              background: malam ? "#ECEFF1" : hewan.warna,
+              boxShadow: "0 8px 0 rgba(0,0,0,0.12)",
               padding: "8px 56px",
               borderRadius: 999,
               opacity: englishMasuk,

@@ -210,7 +210,7 @@ const GAMBAR: Record<IdHewan, (c: Ctx) => React.ReactNode> = {
 
   burung: ({ kedip, bicara, frame }) => {
     const kepak = Math.sin(frame / 2.5) * 25 * bicara + Math.sin(frame / 12) * 5;
-    const paruh = 9 * bicara;
+    const buka = bicara;
     return (
       <g>
         <line x1={84} y1={168} x2={80} y2={190} stroke="#FFA000" strokeWidth={5} strokeLinecap="round" />
@@ -224,8 +224,9 @@ const GAMBAR: Record<IdHewan, (c: Ctx) => React.ReactNode> = {
         <ellipse cx={108} cy={46} rx={6} ry={14} fill="#0288D1" transform="rotate(20 108 52)" />
         <Mata x={80} y={92} k={kedip} />
         <Mata x={120} y={92} k={kedip} />
-        <polygon points={`90,${114 + paruh} 110,${114 + paruh} 100,${126 + paruh * 1.3}`} fill="#E65100" />
-        <polygon points="86,104 114,104 100,118" fill="#FFA000" />
+        {buka > 0.05 && <ellipse cx={100} cy={113 + 2 * buka} rx={9} ry={3 + 4 * buka} fill="#5D1A1A" />}
+        <polygon points={`91,112 109,112 100,${119 + 7 * buka}`} fill="#E65100" />
+        <polygon points={`86,${104 - 3 * buka} 114,${104 - 3 * buka} 100,${117 - 2 * buka}`} fill="#FFA000" />
         <Pipi x={64} y={110} />
         <Pipi x={136} y={110} />
       </g>
@@ -267,36 +268,42 @@ const GAMBAR: Record<IdHewan, (c: Ctx) => React.ReactNode> = {
   },
 
   kuda: ({ kedip, bicara, frame }) => {
-    const w = "#A1887F";
+    const w = "#B9733D";
+    const surai = "#5D3A1A";
     const goyang = Math.sin(frame / 9) * 4;
     return (
       <g>
         <Badan warna={w} />
-        <polygon points="66,46 58,6 88,34" fill={w} />
-        <polygon points="134,46 142,6 112,34" fill={w} />
-        <polygon points="68,38 64,18 80,32" fill="#F8BBD0" />
-        <polygon points="132,38 136,18 120,32" fill="#F8BBD0" />
-        <ellipse cx={100} cy={102} rx={46} ry={64} fill={w} />
-        {[0, 1, 2, 3].map((i) => (
+        {/* surai panjang di sisi leher */}
+        <path d={`M 128 40 C ${158 + goyang} 70, ${162 + goyang} 120, 150 172 L 136 168 C 146 120, 140 80, 118 52 Z`} fill={surai} />
+        <polygon points="70,48 62,8 92,36" fill={w} />
+        <polygon points="130,48 138,8 108,36" fill={w} />
+        <polygon points="72,40 68,20 84,34" fill="#F8BBD0" />
+        <polygon points="128,40 132,20 116,34" fill="#F8BBD0" />
+        {/* kepala memanjang */}
+        <ellipse cx={100} cy={94} rx={46} ry={52} fill={w} />
+        <ellipse cx={100} cy={146} rx={36} ry={32} fill="#E2B48A" />
+        {/* jambul */}
+        {[0, 1, 2].map((i) => (
           <ellipse
             key={i}
-            cx={84 + i * 11}
-            cy={40 + (i % 2) * 4}
-            rx={9}
-            ry={18}
-            fill="#4E342E"
-            transform={`rotate(${-30 + i * 20 + goyang} ${84 + i * 11} 48)`}
+            cx={90 + i * 10}
+            cy={42}
+            rx={8}
+            ry={17}
+            fill={surai}
+            transform={`rotate(${-25 + i * 25 + goyang} ${90 + i * 10} 50)`}
           />
         ))}
-        <rect x={94} y={60} width={12} height={50} rx={6} fill="#F5F5F5" />
-        <Mata x={74} y={92} k={kedip} r={10} />
-        <Mata x={126} y={92} k={kedip} r={10} />
-        <ellipse cx={100} cy={146} rx={38} ry={26} fill="#D7CCC8" />
+        {/* belang putih tipis yang meruncing */}
+        <path d="M 96 58 Q 100 54 104 58 L 103 118 Q 100 124 97 118 Z" fill="#FFF8F0" stroke="none" />
+        <Mata x={76} y={90} k={kedip} r={10} pupil="#4E342E" />
+        <Mata x={124} y={90} k={kedip} r={10} pupil="#4E342E" />
         <ellipse cx={86} cy={142} rx={5} ry={7} fill="#5D4037" />
         <ellipse cx={114} cy={142} rx={5} ry={7} fill="#5D4037" />
-        <Mulut x={100} y={156} buka={bicara} />
-        <Pipi x={66} y={120} />
-        <Pipi x={134} y={120} />
+        <Mulut x={100} y={158} buka={bicara} />
+        <Pipi x={66} y={116} />
+        <Pipi x={134} y={116} />
       </g>
     );
   },
@@ -345,6 +352,12 @@ const GAMBAR: Record<IdHewan, (c: Ctx) => React.ReactNode> = {
     return (
       <g>
         <Badan warna={w} perut="#FFF3E0" />
+        <g fill={loreng}>
+          <path d="M 50 172 L 70 178 L 52 184 Z" />
+          <path d="M 49 188 L 66 191 L 53 196 Z" />
+          <path d="M 150 172 L 130 178 L 148 184 Z" />
+          <path d="M 151 188 L 134 191 L 147 196 Z" />
+        </g>
         <circle cx={54} cy={50} r={19} fill={w} />
         <circle cx={146} cy={50} r={19} fill={w} />
         <circle cx={54} cy={50} r={10} fill="#FFF3E0" />
@@ -393,11 +406,7 @@ const GAMBAR: Record<IdHewan, (c: Ctx) => React.ReactNode> = {
           <Mata x={78} y={90} k={kedip} pupil="#E65100" />
           <Mata x={122} y={90} k={kedip} pupil="#E65100" />
           <ellipse cx={100} cy={112} rx={11} ry={8} fill="#263238" />
-          {bicara < 0.05 ? (
-            <Mulut x={100} y={128} buka={0} />
-          ) : (
-            <ellipse cx={100} cy={131} rx={7 + 3 * bicara} ry={4 + 9 * bicara} fill="#5D1A1A" />
-          )}
+          <Mulut x={100} y={126} buka={bicara} lebar={0.8} />
         </g>
       </g>
     );
