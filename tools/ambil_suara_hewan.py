@@ -36,7 +36,7 @@ DURASI = AKAR / "src" / "data" / "durasi-suara-hewan.json"
 KREDIT = KELUARAN / "KREDIT.md"
 INFO = KELUARAN / "info.json"
 UA = {"User-Agent": "KidsVideoSoundFinder/1.0 (educational video project)"}
-LOUDNESS = -18
+LOUDNESS = -11  # lebih kencang dari narasi (~-16) supaya suara hewan menonjol
 
 
 def ambil(url: str) -> bytes:
@@ -111,7 +111,7 @@ def rapikan(mentah: Path, tujuan: Path, mulai, maks: float):
         "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.03,"
         f"atrim=0:{maks},"
         "areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.1,areverse,"
-        f"afade=t=in:d=0.02,loudnorm=I={LOUDNESS}:TP=-1.5:LRA=11"
+        f"afade=t=in:d=0.02,loudnorm=I={LOUDNESS}:TP=-1:LRA=11"
     )
     perintah = lambda f: ["ffmpeg", "-loglevel", "error", "-y", "-ss", str(mulai), "-i", str(mentah), "-af", f,
                           "-ar", "44100", "-ac", "1", "-c:a", "libmp3lame", "-q:a", "2", str(tujuan)]
@@ -119,7 +119,7 @@ def rapikan(mentah: Path, tujuan: Path, mulai, maks: float):
         subprocess.run(perintah(af), check=True, timeout=60)
     except subprocess.TimeoutExpired:
         # silenceremove kadang macet pada suara yang tidak pernah hening; potong tanpa itu
-        subprocess.run(perintah(f"atrim=0:{maks},afade=t=in:d=0.02,loudnorm=I={LOUDNESS}:TP=-1.5:LRA=11"), check=True)
+        subprocess.run(perintah(f"atrim=0:{maks},afade=t=in:d=0.02,loudnorm=I={LOUDNESS}:TP=-1:LRA=11"), check=True)
     # fade-out halus di 0,25 detik terakhir
     d = durasi(tujuan)
     tmp = tujuan.with_suffix(".tmp.mp3")

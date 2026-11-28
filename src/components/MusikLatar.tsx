@@ -3,7 +3,7 @@ import { Audio } from "@remotion/media";
 import { interpolate, staticFile, useVideoConfig } from "remotion";
 
 const VOLUME_NORMAL = 0.3;
-const VOLUME_SAAT_NARASI = 0.1; // musik mengecil supaya suara narasi jelas
+const VOLUME_SAAT_NARASI = 0.05; // musik mengecil kuat supaya narasi & suara hewan jelas
 const RAMP = 8; // frame untuk naik/turun volume
 
 /** Musik latar yang otomatis mengecil (ducking) saat narasi berbicara. */

@@ -3,6 +3,8 @@ import { Composition } from "remotion";
 import { BelajarWarna, type BelajarWarnaProps } from "./BelajarWarna";
 import { BelajarHewan, type BelajarHewanProps } from "./BelajarHewan";
 import { DAFTAR_HEWAN } from "./data/hewan";
+import { Panggung3D } from "./components/Panggung3D";
+import { ShortHewan, timelineShort } from "./ShortHewan";
 import { buatTimeline } from "./data/timeline";
 import { buatTimelineHewan } from "./data/timeline-hewan";
 import { DAFTAR_WARNA, FPS } from "./data/warna";
@@ -47,6 +49,29 @@ export const RemotionRoot: React.FC = () => {
         calculateMetadata={({ props }) => ({
           durationInFrames: buatTimelineHewan(props.daftarHewan).total,
         })}
+      />
+      {/* YouTube Shorts 9:16: satu video per hewan */}
+      {DAFTAR_HEWAN.map((h) => (
+        <Composition
+          key={h.id}
+          id={`Short-${h.id}`}
+          component={ShortHewan}
+          width={1080}
+          height={1920}
+          fps={FPS}
+          durationInFrames={timelineShort(h.id).total}
+          defaultProps={{ id: h.id, pakaiMusik: true }}
+        />
+      ))}
+      {/* Uji tampilan hewan 3D (sementara, untuk pratinjau) */}
+      <Composition
+        id="Uji3D"
+        component={Panggung3D}
+        width={1920}
+        height={1080}
+        fps={FPS}
+        durationInFrames={240}
+        defaultProps={{ hewan: "anjing", latar: "latar3d/uji.jpg", bersuara: [120, 190] as [number, number] }}
       />
     </>
   );
