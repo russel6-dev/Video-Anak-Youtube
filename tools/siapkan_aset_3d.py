@@ -15,7 +15,13 @@ for nama in sys.argv[3:]:
         ys, xs = np.where(a > .5); dk = np.zeros_like(d); y0 = ys.min()+150
         x0, x1 = max(0, xs.min()-120), xs.max()+120
         dk[y0:, x0:x1] = np.clip((d[y0:, x0:x1]-0.55)/0.15, 0, 1); a = np.maximum(a, dk)
+    if nama == "koala":  # tiang yang dipeluk koala ikut (dekat kamera), ujung bawahnya memudar
+        dk = np.clip((d-0.45)/0.12, 0, 1); ys, xs = np.where(a > .5)
+        dk[: ys.min()+int(0.12*(ys.max()-ys.min()))] = 0
+        a = np.maximum(a, dk)
     keep = ndimage.binary_dilation(terbesar(a > .5), iterations=3); a = np.where(keep, a, 0)
+    if nama == "koala":
+        h = a.shape[0]; ramp = np.clip((h - np.arange(h)) / (0.14*h), 0, 1)[:, None]; a = a * ramp
     if nama == "kudanil":  # buang burung kuntul putih di kaki
         rgb = im[...,:3].astype(int); putih = (rgb.min(-1) > 170) & (rgb.max(-1)-rgb.min(-1) < 40) & (a > .5)
         ys, _ = np.where(a > .5); putih[: ys.min() + int((ys.max()-ys.min())*0.6)] = False
