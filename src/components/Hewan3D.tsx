@@ -99,7 +99,7 @@ export const Hewan3D: React.FC<{
             map: aset.tekstur,
             transparent: true,
             alphaTest: 0.35,
-            roughness: 0.75,
+            roughness: 0.92,
             metalness: 0,
             side: THREE.DoubleSide,
           })

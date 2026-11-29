@@ -10,6 +10,9 @@ import { fontFamily } from "../../fonts";
 const MUNCUL = 5;
 
 /** Posisi foto latar per hewan, supaya kaki hewan berpijak di tanah pada foto (bukan di langit/pucuk pohon). */
+/** geser balon suara di Shorts untuk hewan yang moncongnya di kanan atas */
+const GESER_BALON: Partial<Record<string, number>> = { serigala: -170, koala: 60 };
+
 const LATAR_Y: Partial<Record<string, number>> = {
   anjing: -4.05,
   burung: -3.95,
@@ -58,6 +61,8 @@ export const AdeganHewan3D: React.FC<{ hewan: DataHewan; timing: TimingHewan; ve
         lebarMaks={vertikal ? 2.0 : 3.2}
         zoom={vertikal ? 0.92 : 1}
         latarY={LATAR_Y[hewan.id]}
+        ranting={hewan.id === "burung"}
+        batang={hewan.id === "koala"}
       />
       <AbsoluteFill style={{ background: vignet }} />
       <Efek nama="pop" frame={MUNCUL} volume={0.4} />
@@ -70,8 +75,8 @@ export const AdeganHewan3D: React.FC<{ hewan: DataHewan; timing: TimingHewan; ve
       <div
         style={{
           position: "absolute",
-          left: vertikal ? 600 : 740,
-          top: vertikal ? 445 : 30,
+          left: vertikal ? 600 + (GESER_BALON[hewan.id] ?? 0) : 790,
+          top: vertikal ? 445 : 12,
           opacity: frame >= mulaiSuara ? 1 : 0,
         }}
       >

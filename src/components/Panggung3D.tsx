@@ -55,6 +55,38 @@ const teksturBokeh = (() => {
   };
 })();
 
+/** Tekstur kulit batang eukaliptus (dibuat prosedural): belang memanjang krem-abu. */
+const teksturKulitKayu = (() => {
+  let t: THREE.Texture | null = null;
+  return () => {
+    if (t) return t;
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 1024;
+    const g = c.getContext("2d")!;
+    g.fillStyle = "#A89478";
+    g.fillRect(0, 0, 256, 1024);
+    let s = 7;
+    const acak = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+    const warna = ["#D8CCB8", "#7E6C58", "#E3DACB", "#6F5E4C", "#C2B29A", "#94826C", "#B9A98F"];
+    for (let i = 0; i < 520; i++) {
+      g.fillStyle = warna[Math.floor(acak() * warna.length)];
+      g.globalAlpha = 0.25 + acak() * 0.5;
+      const x = acak() * 256;
+      const y = acak() * 1024;
+      g.beginPath();
+      g.ellipse(x, y, 3 + acak() * 14, 30 + acak() * 160, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+    t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(2, 3);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+})();
+
 /** Foto habitat sebagai dinding latar jauh di belakang (bergeser lebih lambat = paralaks). */
 type WarnaLatar = { atas: string; bawah: string; rata: string };
 const warnaRata = (img: HTMLImageElement): WarnaLatar => {
@@ -177,6 +209,10 @@ export type Panggung3DProps = {
   lebarMaks?: number;
   /** posisi tepi bawah foto latar: atur supaya kaki hewan jatuh tepat di tanah pada foto */
   latarY?: number;
+  /** ranting tempat hewan bertengger (burung) */
+  ranting?: boolean;
+  /** batang pohon tegak yang dipeluk hewan (koala) */
+  batang?: boolean;
 };
 
 export const Panggung3D: React.FC<Panggung3DProps> = ({
@@ -191,6 +227,8 @@ export const Panggung3D: React.FC<Panggung3DProps> = ({
   zoom = 1,
   lebarMaks = 3.4,
   latarY = -6,
+  ranting = false,
+  batang = false,
 }) => {
   const frame = useCurrentFrame();
   const { fps, width, height, durationInFrames } = useVideoConfig();
@@ -225,16 +263,39 @@ export const Panggung3D: React.FC<Panggung3DProps> = ({
       <LatarFoto src={latar} lebar={28} z={-9} y={latarY} putar={sudut} onWarna={setWarna} />
       <Bokeh jumlah={26} seed={hewan.length * 77} warna={warnaBokeh} />
       <group position={[geserX, naik + loncat, 0]} rotation={[0, toleh, 0]} scale={[skala * napas, skala / napas, skala]}>
+        {batang && (
+          <mesh
+            position={[tinggi * 0.33, tinggi * 0.5, tinggi * 0.07]}
+            rotation={[0, 0, -0.15]}
+          >
+            <cylinderGeometry args={[tinggi * 0.12, tinggi * 0.14, 14, 32]} />
+            <meshStandardMaterial map={teksturKulitKayu()} roughness={0.85} />
+          </mesh>
+        )}
+        {!batang && (<>
         {/* bayangan kontak: elips lembut berdiri tepat di belakang kaki (kamera hampir sejajar tanah,
             jadi bayangan di "lantai" hanya terlihat sebagai garis) */}
-        <mesh position={[0, -0.02, -0.06]} scale={[1, 1 - loncat * 2, 1]}>
+        <mesh position={[0, tinggi * 0.06, -0.06]} scale={[1, 1 - loncat * 3, 1]}>
           <planeGeometry args={[Math.min(tinggi * 1.25, lebarMaks * 1.02), tinggi * 0.2]} />
           <meshBasicMaterial map={teksturBayangan()} transparent depthWrite={false} opacity={0.85} />
         </mesh>
-        <mesh position={[0, -0.01, -0.05]}>
+        <mesh position={[0, tinggi * 0.035, -0.05]}>
           <planeGeometry args={[Math.min(tinggi * 0.85, lebarMaks * 0.75), tinggi * 0.07]} />
           <meshBasicMaterial map={teksturBayangan()} transparent depthWrite={false} opacity={0.9} />
         </mesh>
+        </>)}
+        {ranting && (
+          <group position={[0.15, 0.035, 0.0]} rotation={[0, 0.25, Math.PI / 2 + 0.07]}>
+            <mesh>
+              <cylinderGeometry args={[0.05, 0.075, lebarMaks * 1.6, 16]} />
+              <meshStandardMaterial color="#6D4C41" roughness={0.95} />
+            </mesh>
+            <mesh position={[0.04, lebarMaks * 0.3, 0.02]} rotation={[0, 0, 0.6]}>
+              <cylinderGeometry args={[0.018, 0.03, 0.45, 10]} />
+              <meshStandardMaterial color="#795548" roughness={0.95} />
+            </mesh>
+          </group>
+        )}
         <Hewan3D id={hewan} tinggi={tinggi} kedalaman={kedalaman} lebarMaks={lebarMaks} />
       </group>
     </ThreeCanvas>
