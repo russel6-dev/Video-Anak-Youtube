@@ -25,7 +25,7 @@ const HIJAU = ["#2F5A1F", "#3C6E27", "#4C8231", "#5E953A", "#36632A"];
 /** rumput depan buram untuk menutupi titik kontak / ujung potongan */
 const RUMPUT: Partial<Record<string, { puncak: number; puncakV?: number; warna: string[] }>> = {
   kucing: { puncak: 0.2, puncakV: 0.05, warna: HIJAU },
-  harimau: { puncak: 0.12, puncakV: 0.06, warna: ["#9AA055", "#B3A867", "#8C9447", "#C2B278", "#7F8A40"] },
+  harimau: { puncak: 0.21, puncakV: 0.1, warna: ["#9AA055", "#B3A867", "#8C9447", "#C2B278", "#7F8A40"] },
   panda: { puncak: 0.2, puncakV: 0.22, warna: ["#6B5A40", "#7D6A4A", "#5E7A38", "#8A7A55", "#4F6B30"] },
   koala: { puncak: -9, puncakV: 0.38, warna: ["#4A6B3A", "#5F7F45", "#3E5C32", "#7A8C66", "#6E7A70"] },
   kudanil: { puncak: 0.2, puncakV: 0.06, warna: HIJAU },
@@ -80,7 +80,7 @@ export const AdeganHewan3D: React.FC<{ hewan: DataHewan; timing: TimingHewan; ve
         latar={`latar3d/${hewan.id}.jpg`}
         bersuara={timing.bersuara}
         muncul={MUNCUL}
-        geserX={vertikal ? 0 : -1.75}
+        geserX={(vertikal ? 0 : -1.75) + (hewan.id === "harimau" ? (vertikal ? -0.3 : -0.4) : 0)}
         tinggi={(vertikal ? KHUSUS[hewan.id]?.v : KHUSUS[hewan.id]?.h)?.tinggi ?? (vertikal ? 1.95 : 2.45)}
         lebarMaks={(vertikal ? KHUSUS[hewan.id]?.v : KHUSUS[hewan.id]?.h)?.lebarMaks ?? (vertikal ? 2.0 : 3.2)}
         zoom={vertikal ? 0.92 : 1}

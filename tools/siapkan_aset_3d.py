@@ -9,6 +9,7 @@ def terbesar(m):
     s = ndimage.sum(m, lab, range(1, n+1)); return lab == (np.argmax(s)+1)
 for nama in sys.argv[3:]:
     im = np.asarray(Image.open(f"{src}/{nama}.png")).copy()
+    a_hewan = im[..., 3].astype(float) / 255  # siluet hewan saja (sebelum batang/tiang ikut digabung)
     d = np.asarray(Image.open(f"{src}/{nama}-depth.png")).astype(float)/255
     a = im[...,3].astype(float)/255
     if nama in ("koala", "burung"):  # batang pohon / tiang tempat hewan bertengger ikut dipotong (dekat kamera)
@@ -70,9 +71,11 @@ for nama in sys.argv[3:]:
         lebar_b = (400 + 160 * yy / Hh) / 1515 * Ww
         rng = np.random.default_rng(5); getar = ndimage.gaussian_filter1d(rng.normal(0, 1, Hh), 18)[:, None] * 0.012 * Ww
         kanan = kiri + lebar_b + getar
-        m = np.clip((kanan - xx) / (0.03 * Ww), 0, 1)
+        m = np.clip((kanan - xx) / (0.018 * Ww), 0, 1) ** 1.5
         y_top = 120 / 1920 * Hh  # puncak batang di foto: pudarkan perlahan (tidak ada garis potong)
         batang_zona = np.clip((xx - (kiri - 0.02 * Ww)) / (0.04 * Ww), 0, 1)
+        bukan_koala = 1 - np.clip((a_hewan[y0:y1, x0:x1] - 0.3) / 0.4, 0, 1)
+        batang_zona = np.maximum(batang_zona, bukan_koala * np.clip((xx - (kiri - 0.12 * Ww)) / (0.03 * Ww), 0, 1))
         puncak = 1 - batang_zona * (1 - np.clip((yy - y_top) / (0.28 * Hh), 0, 1) ** 1.5)
         out[..., 3] = (out[..., 3] * m * puncak).astype(np.uint8)
     if nama == "burung":  # tiang kayu diteruskan lurus ke bawah (serat kayu memanjang) agar keluar dari bingkai
