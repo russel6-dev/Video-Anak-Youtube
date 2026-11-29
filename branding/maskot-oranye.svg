@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+<defs>
+<radialGradient id="bg" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#FFE88A"/><stop offset=".55" stop-color="#FFC94A"/><stop offset="1" stop-color="#FF9F1C"/></radialGradient>
+<radialGradient id="kepala" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#FFD58C"/><stop offset="1" stop-color="#EFA94A"/></radialGradient>
+<radialGradient id="telinga" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#C9792E"/><stop offset="1" stop-color="#A65A1E"/></radialGradient>
+</defs>
+<rect width="800" height="800" fill="url(#bg)"/>
+<g fill="#FFFFFF" opacity=".18"><path d="M400,400 L1100,400 L1087,537 Z"/><path d="M400,400 L1047,668 L982,789 Z"/><path d="M400,400 L895,895 L789,982 Z"/><path d="M400,400 L668,1047 L537,1087 Z"/><path d="M400,400 L400,1100 L263,1087 Z"/><path d="M400,400 L132,1047 L11,982 Z"/><path d="M400,400 L-95,895 L-182,789 Z"/><path d="M400,400 L-247,668 L-287,537 Z"/><path d="M400,400 L-300,400 L-287,263 Z"/><path d="M400,400 L-247,132 L-182,11 Z"/><path d="M400,400 L-95,-95 L11,-182 Z"/><path d="M400,400 L132,-247 L263,-287 Z"/><path d="M400,400 L400,-300 L537,-287 Z"/><path d="M400,400 L668,-247 L789,-182 Z"/><path d="M400,400 L895,-95 L982,11 Z"/><path d="M400,400 L1047,132 L1087,263 Z"/></g>
+<g fill="#FFFFFF" opacity=".9">
+<path d="M120,190 l10,24 26,2 -20,16 7,25 -23,-14 -22,14 6,-25 -20,-16 26,-2z"/>
+<path d="M660,150 l7,17 19,1 -14,12 5,18 -17,-10 -16,10 5,-18 -14,-12 18,-1z"/>
+<circle cx="690" cy="330" r="10"/><circle cx="95" cy="380" r="8"/>
+</g>
+<g stroke="#4A2A0E" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+<!-- badan -->
+<path d="M210,820 C215,660 290,590 400,590 C510,590 585,660 590,820 Z" fill="#F0B055"/>
+<path d="M320,820 C325,700 360,650 400,650 C440,650 475,700 480,820 Z" fill="#FFF0D4" stroke="none"/>
+<!-- kalung -->
+<path d="M282,612 C340,650 460,650 518,612 L528,646 C462,690 338,690 272,646 Z" fill="#E53935"/>
+<circle cx="400" cy="690" r="30" fill="#FFD23F"/>
+<path d="M386,690 h28" stroke="#C99A10" stroke-width="8"/>
+<!-- kepala -->
+<path d="M400,170 C560,170 625,275 625,385 C625,520 525,600 400,600 C275,600 175,520 175,385 C175,275 240,170 400,170 Z" fill="url(#kepala)"/>
+<!-- jambul -->
+<path d="M370,182 C380,140 420,135 430,160 C440,140 470,150 462,185" fill="#FFD58C"/>
+<!-- telinga -->
+<path d="M235,235 C150,250 120,390 150,505 C165,560 230,555 250,500 C270,440 270,330 300,250 C285,230 260,228 235,235 Z" fill="url(#telinga)"/>
+<path d="M565,235 C650,250 680,390 650,505 C635,560 570,555 550,500 C530,440 530,330 500,250 C515,230 540,228 565,235 Z" fill="url(#telinga)"/>
+<!-- moncong -->
+<ellipse cx="400" cy="478" rx="128" ry="92" fill="#FFF3DC"/>
+<!-- mulut & lidah -->
+<path d="M352,508 C362,585 438,585 448,508 Z" fill="#7A2E1E"/>
+<path d="M368,540 C368,600 432,600 432,540 C420,530 380,530 368,540 Z" fill="#FF6F8E" stroke-width="10"/>
+<path d="M400,540 v28" stroke="#D94B6A" stroke-width="6"/>
+<path d="M332,488 C352,522 386,520 400,494 C414,520 448,522 468,488" fill="none"/>
+<!-- hidung -->
+<path d="M360,438 C360,412 440,412 440,438 C440,466 412,482 400,482 C388,482 360,466 360,438 Z" fill="#3A2214"/>
+</g>
+<ellipse cx="385" cy="430" rx="14" ry="8" fill="#FFFFFF" opacity=".7"/>
+<!-- mata -->
+<g>
+<ellipse cx="318" cy="372" rx="40" ry="50" fill="#2B1A10"/>
+<ellipse cx="482" cy="372" rx="40" ry="50" fill="#2B1A10"/>
+<circle cx="332" cy="352" r="15" fill="#fff"/><circle cx="496" cy="352" r="15" fill="#fff"/>
+<circle cx="306" cy="392" r="7" fill="#fff"/><circle cx="470" cy="392" r="7" fill="#fff"/>
+</g>
+<!-- alis -->
+<g stroke="#8A4E1C" stroke-width="10" stroke-linecap="round" fill="none">
+<path d="M285,300 C300,286 330,284 346,294"/><path d="M454,294 C470,284 500,286 515,300"/>
+</g>
+<!-- pipi -->
+<ellipse cx="250" cy="455" rx="34" ry="20" fill="#FF7A7A" opacity=".45"/>
+<ellipse cx="550" cy="455" rx="34" ry="20" fill="#FF7A7A" opacity=".45"/>
+</svg>
