@@ -17,7 +17,7 @@ for nama in sys.argv[3:]:
     h, w = a.shape
     if nama == "koala":  # batang keluar dari bingkai: ujung atas, bawah & tepi kanan memudar
         a = a * np.clip(np.arange(h) / (0.05*h), 0, 1)[:, None] * np.clip((h - np.arange(h)) / (0.06*h), 0, 1)[:, None]
-        a = a * np.clip((w - np.arange(w)) / (0.14*w), 0, 1)[None, :]
+        a = a * np.clip((w - np.arange(w)) / (0.02*w), 0, 1)[None, :]
     if nama == "kudanil":  # buang burung kuntul putih yang berdiri di depan kaki belakang
         rgb = im[...,:3].astype(int); ys, _ = np.where(a > .5)
         putih = (rgb.min(-1) > 170) & (rgb.max(-1)-rgb.min(-1) < 40) & (a > .5)
@@ -60,6 +60,15 @@ for nama in sys.argv[3:]:
     dn = np.clip((dc-lo)/(hi-lo+1e-6), 0, 1)
     tepi = np.clip(ndimage.distance_transform_edt(isi)/ (0.06*max(out.shape[:2])), 0, 1)
     dn = ndimage.gaussian_filter(dn*np.sqrt(tepi), 2)
+    if nama == "koala":  # tepi kanan batang dibentuk sejajar tepi kiri batang (miring, sedikit melebar ke bawah) + puncak memudar
+        Hh, Ww = out.shape[:2]; yy = np.arange(Hh)[:, None]; xx = np.arange(Ww)[None, :]
+        kiri = 1114/1515*Ww + (yy - 120/1920*Hh) * ((593 - 1114) / 1515*Ww) / ((1800 - 120) / 1920*Hh)
+        lebar_b = (400 + 160 * yy / Hh) / 1515 * Ww
+        rng = np.random.default_rng(5); getar = ndimage.gaussian_filter1d(rng.normal(0, 1, Hh), 18)[:, None] * 0.012 * Ww
+        kanan = kiri + lebar_b + getar
+        m = np.clip((kanan - xx) / (0.012 * Ww), 0, 1)
+        puncak = np.where(xx > 0.62 * Ww, np.clip(yy / (0.16 * Hh), 0, 1), 1)
+        out[..., 3] = (out[..., 3] * m * puncak).astype(np.uint8)
     if nama == "burung":  # tiang kayu diteruskan lurus ke bawah (serat kayu memanjang) agar keluar dari bingkai
         yb = out.shape[0] - 1 - next(i for i, r in enumerate(out[::-1, :, 3]) if (r > 200).sum() > 0.3 * out.shape[1]) - 2
         E = int(out.shape[0] * 1.6)

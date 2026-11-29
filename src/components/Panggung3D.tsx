@@ -55,6 +55,67 @@ const teksturBokeh = (() => {
   };
 })();
 
+/** Rumpun rumput buram di latar depan (dekat kamera, di luar fokus): menutupi titik kaki & ujung potongan. */
+const cacheRumput = new Map<string, THREE.Texture>();
+const teksturRumput = (warna: string[], seed: number) => {
+  const kunci = warna.join(",") + seed;
+  const ada = cacheRumput.get(kunci);
+  if (ada) return ada;
+  // digambar kecil lalu diperbesar dengan filter linear = buram alami seperti latar depan di luar fokus
+  const W = 1024, H = 256;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d")!;
+  let s = seed;
+  const acak = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  g.fillStyle = warna[0];
+  // rumput rapat mulai 35% dari atas (= garis "puncak"), ujung-ujung daun mencuat di atasnya
+  g.fillRect(0, H * 0.42, W, H * 0.58);
+  for (let i = 0; i < 1600; i++) {
+    const x = acak() * W;
+    const tinggi = H * (0.4 + acak() * 0.55);
+    const lebar = 2 + acak() * 5;
+    const condong = (acak() - 0.5) * 60;
+    g.fillStyle = warna[Math.floor(acak() * warna.length)];
+    g.globalAlpha = 0.8 + acak() * 0.2;
+    g.beginPath();
+    g.moveTo(x - lebar, H);
+    g.quadraticCurveTo(x + condong * 0.3, H - tinggi * 0.6, x + condong, H - tinggi);
+    g.quadraticCurveTo(x + condong * 0.3 + lebar * 0.4, H - tinggi * 0.6, x + lebar, H);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+  // buram seperti latar depan di luar fokus kamera
+  const c2 = document.createElement("canvas");
+  c2.width = W;
+  c2.height = H;
+  const g2 = c2.getContext("2d")!;
+  g2.filter = "blur(5px)";
+  g2.drawImage(c, 0, 0);
+  const t = new THREE.CanvasTexture(c2);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearFilter;
+  t.generateMipmaps = false;
+  cacheRumput.set(kunci, t);
+  return t;
+};
+
+const RumputDepan: React.FC<{ puncak: number; jarak: number; warna: string[]; geser: number }> = ({ puncak, jarak, warna, geser }) => {
+  const z = 1.3;
+  // tinggi sebenarnya di z=1.3 supaya ujung rumput tampak tepat di garis kaki (y=puncak pada z=0)
+  const mata = 1.35;
+  const h = mata + (puncak - mata) * ((jarak - z) / jarak);
+  const tinggiBidang = 1.6;
+  return (
+    <mesh position={[geser, h + tinggiBidang * 0.35 - tinggiBidang / 2, z]}>
+      <planeGeometry args={[11, tinggiBidang]} />
+      <meshBasicMaterial map={teksturRumput(warna, 11)} transparent depthWrite={false} toneMapped={false} />
+    </mesh>
+  );
+};
+
 /** Foto habitat sebagai dinding latar jauh di belakang (bergeser lebih lambat = paralaks). */
 type WarnaLatar = { atas: string; bawah: string; rata: string };
 const warnaRata = (img: HTMLImageElement): WarnaLatar => {
@@ -181,6 +242,8 @@ export type Panggung3DProps = {
   tanpaBayangan?: boolean;
   /** geser naik/turun seluruh hewan (mis. koala + batang pohonnya keluar dari bingkai) */
   geserY?: number;
+  /** rumput depan buram: tinggi ujungnya (di garis hewan) & warnanya */
+  rumputDepan?: { puncak: number; warna: string[] };
 };
 
 export const Panggung3D: React.FC<Panggung3DProps> = ({
@@ -197,6 +260,7 @@ export const Panggung3D: React.FC<Panggung3DProps> = ({
   latarY = -6,
   tanpaBayangan = false,
   geserY = 0,
+  rumputDepan,
 }) => {
   const frame = useCurrentFrame();
   const { fps, width, height, durationInFrames } = useVideoConfig();
@@ -253,6 +317,7 @@ export const Panggung3D: React.FC<Panggung3DProps> = ({
         )}
         <Hewan3D id={hewan} tinggi={tinggi} kedalaman={kedalaman} lebarMaks={lebarMaks} onUkuran={setUkuran} />
       </group>
+      {rumputDepan && <RumputDepan puncak={rumputDepan.puncak} jarak={jarak} warna={rumputDepan.warna} geser={geserX} />}
     </ThreeCanvas>
   );
 };

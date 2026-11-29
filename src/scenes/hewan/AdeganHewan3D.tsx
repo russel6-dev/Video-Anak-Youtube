@@ -17,8 +17,17 @@ const MUNCUL = 5;
  */
 type Atur = { tinggi: number; lebarMaks: number; geserY: number };
 const KHUSUS: Partial<Record<string, { h: Atur; v: Atur }>> = {
-  koala: { h: { tinggi: 3.38, lebarMaks: 3.3, geserY: -0.85 }, v: { tinggi: 2.7, lebarMaks: 2.3, geserY: -0.25 } },
-  burung: { h: { tinggi: 5.2, lebarMaks: 3.3, geserY: -3.3 }, v: { tinggi: 3.81, lebarMaks: 2.0, geserY: -2.35 } },
+  koala: { h: { tinggi: 3.38, lebarMaks: 3.3, geserY: -0.85 }, v: { tinggi: 2.5, lebarMaks: 2.15, geserY: 0.05 } },
+  burung: { h: { tinggi: 5.2, lebarMaks: 3.3, geserY: -3.3 }, v: { tinggi: 3.81, lebarMaks: 2.0, geserY: -2.1 } },
+};
+
+const HIJAU = ["#2F5A1F", "#3C6E27", "#4C8231", "#5E953A", "#36632A"];
+/** rumput depan buram untuk menutupi titik kontak / ujung potongan */
+const RUMPUT: Partial<Record<string, { puncak: number; puncakV?: number; warna: string[] }>> = {
+  kucing: { puncak: 0.2, puncakV: 0.05, warna: HIJAU },
+  harimau: { puncak: 0.22, puncakV: 0.08, warna: ["#4E5A24", "#62692E", "#76763A", "#5A6A2C", "#3F4C1E"] },
+  kudanil: { puncak: 0.2, puncakV: 0.06, warna: HIJAU },
+  burung: { puncak: -0.2, puncakV: 0.14, warna: ["#3E6B25", "#4F7F2C", "#5F8F35", "#E8E4D8", "#47752A"] },
 };
 
 /** geser balon suara di Shorts untuk hewan yang moncongnya di kanan atas */
@@ -29,7 +38,7 @@ const GESER_BALON_H: Partial<Record<string, number>> = { serigala: 70, burung: 4
 const LATAR_Y: Partial<Record<string, number>> = {
   anjing: -4.05,
   burung: -3.95,
-  kudanil: -4.5,
+  kudanil: -4.2,
   kuda: -3.95,
   beruang: -4.05,
   serigala: -4.05,
@@ -75,6 +84,12 @@ export const AdeganHewan3D: React.FC<{ hewan: DataHewan; timing: TimingHewan; ve
         zoom={vertikal ? 0.92 : 1}
         latarY={LATAR_Y[hewan.id]}
         tanpaBayangan={hewan.id === "koala" || hewan.id === "burung"}
+        rumputDepan={
+          RUMPUT[hewan.id] && {
+            warna: RUMPUT[hewan.id]!.warna,
+            puncak: (vertikal ? RUMPUT[hewan.id]!.puncakV : undefined) ?? RUMPUT[hewan.id]!.puncak,
+          }
+        }
         geserY={(vertikal ? KHUSUS[hewan.id]?.v : KHUSUS[hewan.id]?.h)?.geserY ?? 0}
       />
       <AbsoluteFill style={{ background: vignet }} />
