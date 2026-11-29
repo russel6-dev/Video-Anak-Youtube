@@ -20,12 +20,39 @@ for nama in sys.argv[3:]:
         dk[: ys.min()+int(0.12*(ys.max()-ys.min()))] = 0
         a = np.maximum(a, dk)
     keep = ndimage.binary_dilation(terbesar(a > .5), iterations=3); a = np.where(keep, a, 0)
-    if nama == "koala":
+    if nama in ("koala", "panda"):  # ujung bawah (tiang / tumpukan bambu) memudar, tidak terpotong lurus
         h = a.shape[0]; ramp = np.clip((h - np.arange(h)) / (0.14*h), 0, 1)[:, None]; a = a * ramp
-    if nama == "kudanil":  # buang burung kuntul putih di kaki
-        rgb = im[...,:3].astype(int); putih = (rgb.min(-1) > 170) & (rgb.max(-1)-rgb.min(-1) < 40) & (a > .5)
-        ys, _ = np.where(a > .5); putih[: ys.min() + int((ys.max()-ys.min())*0.6)] = False
-        k = terbesar(ndimage.binary_dilation(putih, iterations=4)); a = np.where(ndimage.binary_dilation(k, iterations=4), 0, a)
+    if nama == "kudanil":  # buang burung kuntul putih yang berdiri di depan kaki belakang
+        rgb = im[...,:3].astype(int); ys, _ = np.where(a > .5)
+        putih = (rgb.min(-1) > 170) & (rgb.max(-1)-rgb.min(-1) < 40) & (a > .5)
+        putih[: ys.min() + int((ys.max()-ys.min())*0.6)] = False
+        _, xs_a = np.where(a > .5); putih[:, xs_a.min() + int((xs_a.max()-xs_a.min())*0.35):] = False  # burung di kaki belakang (kiri)
+        k = terbesar(ndimage.binary_dilation(putih, iterations=4))
+        ky, kx = np.where(k); y0k, y1k = ky.min() - 4, ky.max() + 6
+        # tepi kanan kaki belakang: garis lurus dari tepi kaki di atas kepala burung, diteruskan ke bawah
+        baris = np.arange(y0k - 70, y0k - 4); tepi = []
+        for y in baris:
+            run = np.where(a[y] > .5)[0]; run = run[run < kx.max() + 60]
+            if len(run): tepi.append(run[np.argmax(np.diff(np.r_[run, 10**9]) > 1)])
+            else: tepi.append(np.nan)
+        ok = ~np.isnan(tepi); m, c = np.polyfit(baris[ok], np.array(tepi)[ok], 1)
+        kuning = (rgb[..., 0] > 150) & (rgb[..., 2] < 120) & (a > .5)
+        dekat = ndimage.binary_dilation(k, iterations=25)
+        pucat = (rgb.mean(-1) > 125) & dekat  # sisi burung yang terkena bayangan (putih kebiruan)
+        burung = ndimage.binary_dilation(k | pucat | (kuning & dekat), iterations=3)
+        for y in range(y0k, y1k):
+            bx = np.where(burung[y])[0]
+            if not len(bx): continue
+            xl, garis = bx.min() - 2, m * y + c
+            for x in range(bx.min(), bx.max() + 1):
+                if x > garis + 1: a[y, x] = 0
+                else: im[y, x, :3] = im[y, max(0, 2 * xl - x), :3]; a[y, x] = 1
+        # sisa warna kekuningan (lumpur/kaki burung) di telapak -> warna kulit kaki
+        zona = np.zeros_like(k); zona[y0k:y1k + 20, kx.min() - 60:kx.max() + 10] = True
+        kulit = np.median(im[y0k:y1k, kx.min() - 60:kx.min() - 20, :3].reshape(-1, 3), 0)
+        rgbn = im[..., :3].astype(int); kuning2 = zona & (a > .5) & (rgbn[..., 0] - rgbn[..., 2] > 25)
+        im[kuning2, :3] = (0.5 * im[kuning2, :3] + 0.5 * kulit).astype(np.uint8)
+        im[kuning2, :3] = np.clip(kulit + (im[kuning2, :3].astype(int).mean(-1, keepdims=True) - kulit.mean()) * 0.6, 0, 255).astype(np.uint8)
         a = np.where(terbesar(a > .5) | (a <= .5), a, 0)
     a = np.asarray(Image.fromarray((a*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))).astype(float)/255
     ys, xs = np.where(a > .04); p = 10

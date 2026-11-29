@@ -27,8 +27,8 @@ const teksturBayangan = (() => {
     c.width = c.height = 256;
     const g = c.getContext("2d")!;
     const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-    r.addColorStop(0, "rgba(0,0,0,0.55)");
-    r.addColorStop(0.6, "rgba(0,0,0,0.2)");
+    r.addColorStop(0, "rgba(0,0,0,0.8)");
+    r.addColorStop(0.55, "rgba(0,0,0,0.35)");
     r.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = r;
     g.fillRect(0, 0, 256, 256);
@@ -56,7 +56,40 @@ const teksturBokeh = (() => {
 })();
 
 /** Foto habitat sebagai dinding latar jauh di belakang (bergeser lebih lambat = paralaks). */
-const LatarFoto: React.FC<{ src: string; lebar: number; z: number; y: number; putar: number }> = ({ src, lebar, z, y, putar }) => {
+type WarnaLatar = { atas: string; bawah: string; rata: string };
+const warnaRata = (img: HTMLImageElement): WarnaLatar => {
+  const c = document.createElement("canvas");
+  c.width = 32;
+  c.height = 32;
+  const g = c.getContext("2d")!;
+  g.drawImage(img, 0, 0, 32, 32);
+  const d = g.getImageData(0, 0, 32, 32).data;
+  const rata = (y0: number, y1: number) => {
+    let r = 0, gg = 0, b = 0, n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = 0; x < 32; x++) {
+        const i = (y * 32 + x) * 4;
+        r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++;
+      }
+    return new THREE.Color(r / n / 255, gg / n / 255, b / n / 255);
+  };
+  const putih = new THREE.Color("#FFFFFF");
+  // dicampur dengan putih supaya cahaya tetap terang & ramah anak, hanya "nuansa" warnanya yang diambil
+  return {
+    atas: "#" + rata(0, 12).lerp(putih, 0.45).getHexString(),
+    bawah: "#" + rata(20, 32).lerp(putih, 0.25).getHexString(),
+    rata: "#" + rata(0, 32).lerp(putih, 0.6).getHexString(),
+  };
+};
+
+const LatarFoto: React.FC<{ src: string; lebar: number; z: number; y: number; putar: number; onWarna: (w: WarnaLatar) => void }> = ({
+  src,
+  lebar,
+  z,
+  y,
+  putar,
+  onWarna,
+}) => {
   const [tek, setTek] = useState<THREE.Texture | null>(null);
   const advance = useThree((s) => s.advance);
   const [handle] = useState(() => delayRender(`Latar ${src}`));
@@ -65,6 +98,7 @@ const LatarFoto: React.FC<{ src: string; lebar: number; z: number; y: number; pu
       staticFile(src),
       (t) => {
         t.colorSpace = THREE.SRGBColorSpace;
+        onWarna(warnaRata(t.image as HTMLImageElement));
         setTek(t);
       },
       undefined,
@@ -141,6 +175,8 @@ export type Panggung3DProps = {
   muncul?: number;
   zoom?: number;
   lebarMaks?: number;
+  /** posisi tepi bawah foto latar: atur supaya kaki hewan jatuh tepat di tanah pada foto */
+  latarY?: number;
 };
 
 export const Panggung3D: React.FC<Panggung3DProps> = ({
@@ -154,6 +190,7 @@ export const Panggung3D: React.FC<Panggung3DProps> = ({
   muncul = 5,
   zoom = 1,
   lebarMaks = 3.4,
+  latarY = -6,
 }) => {
   const frame = useCurrentFrame();
   const { fps, width, height, durationInFrames } = useVideoConfig();
@@ -173,23 +210,30 @@ export const Panggung3D: React.FC<Panggung3DProps> = ({
   const napas = 1 + Math.sin(frame / 14) * 0.012;
   const toleh = Math.sin(frame / 45) * 0.12 + (aktif ? Math.sin(frame / 2.2) * 0.05 : 0);
   const naik = interpolate(masuk, [0, 1], [-3, 0]);
-  const loncat = aktif ? Math.abs(Math.sin((frame - (bersuara?.[0] ?? 0)) / 5)) * 0.12 : 0;
+  const loncat = aktif ? Math.abs(Math.sin((frame - (bersuara?.[0] ?? 0)) / 5)) * 0.035 : 0;
   const skala = masuk * (1 + 0.08 * kuatSuara);
+  const [warna, setWarna] = useState<WarnaLatar>({ atas: "#FFFFFF", bawah: "#8D6E63", rata: "#FFFFFF" });
 
   return (
     <ThreeCanvas width={width} height={height} camera={{ fov: 32, near: 0.1, far: 100 }} gl={{ antialias: true }}>
       <Kamera sudut={sudut} jarak={jarak} tinggiMata={1.35} target={[0, 1.15, 0]} />
       <color attach="background" args={["#BFE6FF"]} />
-      <ambientLight intensity={0.9} />
-      <hemisphereLight args={["#FFFFFF", "#8D6E63", 0.8]} />
+      <ambientLight intensity={0.75} color={warna.rata} />
+      <hemisphereLight args={[warna.atas, warna.bawah, 1.0]} />
       <directionalLight position={[-3, 5, 5]} intensity={2.1} color="#FFF3E0" />
       <directionalLight position={[3, 3, -4]} intensity={1.4} color="#E3F2FD" />
-      <LatarFoto src={latar} lebar={28} z={-9} y={-6} putar={sudut} />
+      <LatarFoto src={latar} lebar={28} z={-9} y={latarY} putar={sudut} onWarna={setWarna} />
       <Bokeh jumlah={26} seed={hewan.length * 77} warna={warnaBokeh} />
       <group position={[geserX, naik + loncat, 0]} rotation={[0, toleh, 0]} scale={[skala * napas, skala / napas, skala]}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0.02]}>
-          <planeGeometry args={[tinggi * 1.15, tinggi * 0.38]} />
-          <meshBasicMaterial map={teksturBayangan()} transparent depthWrite={false} />
+        {/* bayangan kontak: elips lembut berdiri tepat di belakang kaki (kamera hampir sejajar tanah,
+            jadi bayangan di "lantai" hanya terlihat sebagai garis) */}
+        <mesh position={[0, -0.02, -0.06]} scale={[1, 1 - loncat * 2, 1]}>
+          <planeGeometry args={[Math.min(tinggi * 1.25, lebarMaks * 1.02), tinggi * 0.2]} />
+          <meshBasicMaterial map={teksturBayangan()} transparent depthWrite={false} opacity={0.85} />
+        </mesh>
+        <mesh position={[0, -0.01, -0.05]}>
+          <planeGeometry args={[Math.min(tinggi * 0.85, lebarMaks * 0.75), tinggi * 0.07]} />
+          <meshBasicMaterial map={teksturBayangan()} transparent depthWrite={false} opacity={0.9} />
         </mesh>
         <Hewan3D id={hewan} tinggi={tinggi} kedalaman={kedalaman} lebarMaks={lebarMaks} />
       </group>

@@ -9,6 +9,19 @@ import { fontFamily } from "../../fonts";
 
 const MUNCUL = 5;
 
+/** Posisi foto latar per hewan, supaya kaki hewan berpijak di tanah pada foto (bukan di langit/pucuk pohon). */
+const LATAR_Y: Partial<Record<string, number>> = {
+  anjing: -4.05,
+  burung: -3.95,
+  kudanil: -4.5,
+  kuda: -3.95,
+  beruang: -4.05,
+  serigala: -4.05,
+  harimau: -4.05,
+  panda: -4.05,
+  koala: -4.05,
+};
+
 /**
  * Adegan satu hewan: foto asli hewan sebagai relief 3D di depan foto habitat,
  * dengan nama Indonesia, nama Inggris, dan ajakan mendengar suaranya.
@@ -40,10 +53,11 @@ export const AdeganHewan3D: React.FC<{ hewan: DataHewan; timing: TimingHewan; ve
         latar={`latar3d/${hewan.id}.jpg`}
         bersuara={timing.bersuara}
         muncul={MUNCUL}
-        geserX={vertikal ? 0 : -1.25}
-        tinggi={vertikal ? 1.75 : 2.3}
-        lebarMaks={vertikal ? 1.95 : 3.5}
+        geserX={vertikal ? 0 : -1.75}
+        tinggi={vertikal ? 1.95 : 2.45}
+        lebarMaks={vertikal ? 2.0 : 3.2}
         zoom={vertikal ? 0.92 : 1}
+        latarY={LATAR_Y[hewan.id]}
       />
       <AbsoluteFill style={{ background: vignet }} />
       <Efek nama="pop" frame={MUNCUL} volume={0.4} />
@@ -56,8 +70,8 @@ export const AdeganHewan3D: React.FC<{ hewan: DataHewan; timing: TimingHewan; ve
       <div
         style={{
           position: "absolute",
-          left: vertikal ? 560 : 560,
-          top: vertikal ? 560 : 70,
+          left: vertikal ? 600 : 740,
+          top: vertikal ? 445 : 30,
           opacity: frame >= mulaiSuara ? 1 : 0,
         }}
       >
@@ -68,14 +82,14 @@ export const AdeganHewan3D: React.FC<{ hewan: DataHewan; timing: TimingHewan; ve
       <AbsoluteFill
         style={
           vertikal
-            ? { justifyContent: "flex-start", alignItems: "center", paddingTop: 170 }
+            ? { justifyContent: "flex-start", alignItems: "center", paddingTop: 120 }
             : { justifyContent: "center", alignItems: "flex-end", paddingRight: 130 }
         }
       >
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: vertikal ? 1000 : 820 }}>
           <div
             style={{
-              fontSize: vertikal ? (hewan.nama.length > 7 ? 170 : 200) : hewan.nama.length > 7 ? 170 : 210,
+              fontSize: vertikal ? (hewan.nama.length > 7 ? 150 : 170) : hewan.nama.length > 7 ? 170 : 210,
               fontWeight: 700,
               color: "#FFFFFF",
               WebkitTextStroke: `12px ${hewan.warna}`,
@@ -90,8 +104,8 @@ export const AdeganHewan3D: React.FC<{ hewan: DataHewan; timing: TimingHewan; ve
           </div>
           <div
             style={{
-              marginTop: 28,
-              fontSize: vertikal ? 90 : 84,
+              marginTop: vertikal ? 18 : 28,
+              fontSize: vertikal ? 76 : 84,
               fontWeight: 600,
               color: hewan.warna,
               background: "rgba(255,255,255,0.95)",
