@@ -27,8 +27,8 @@ const teksturBayangan = (() => {
     c.width = c.height = 256;
     const g = c.getContext("2d")!;
     const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-    r.addColorStop(0, "rgba(0,0,0,0.8)");
-    r.addColorStop(0.55, "rgba(0,0,0,0.35)");
+    r.addColorStop(0, "rgba(0,0,0,0.85)");
+    r.addColorStop(0.5, "rgba(0,0,0,0.6)");
     r.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = r;
     g.fillRect(0, 0, 256, 256);
@@ -236,11 +236,11 @@ export const Panggung3D: React.FC<Panggung3DProps> = ({
           <>
             {/* bayangan kontak: elips lembut berdiri tepat di belakang kaki, selebar hewan sebenarnya
                 (kamera hampir sejajar tanah, jadi bayangan di "lantai" hanya terlihat sebagai garis) */}
-            <mesh position={[0, ukuran.t * 0.05, -0.06]} scale={[1, 1 - loncat * 3, 1]}>
-              <planeGeometry args={[ukuran.lebar * 1.12, ukuran.t * 0.2]} />
+            <mesh position={[0, -ukuran.t * 0.015, -0.06]} scale={[1, 1 - loncat * 3, 1]}>
+              <planeGeometry args={[ukuran.lebar * 1.12, ukuran.t * 0.16]} />
               <meshBasicMaterial map={teksturBayangan()} transparent depthWrite={false} opacity={0.8} />
             </mesh>
-            <mesh position={[0, ukuran.t * 0.03, -0.05]}>
+            <mesh position={[0, -ukuran.t * 0.01, -0.05]}>
               <planeGeometry args={[ukuran.lebar * 0.85, ukuran.t * 0.07]} />
               <meshBasicMaterial map={teksturBayangan()} transparent depthWrite={false} opacity={0.85} />
             </mesh>

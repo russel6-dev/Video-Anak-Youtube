@@ -16,10 +16,8 @@ for nama in sys.argv[3:]:
     keep = ndimage.binary_dilation(terbesar(a > .5), iterations=3); a = np.where(keep, a, 0)
     h, w = a.shape
     if nama == "koala":  # batang keluar dari bingkai: ujung atas, bawah & tepi kanan memudar
-        a = a * np.clip(np.arange(h) / (0.05*h), 0, 1)[:, None] * np.clip((h - np.arange(h)) / (0.10*h), 0, 1)[:, None]
-        a = a * np.clip((w - np.arange(w)) / (0.05*w), 0, 1)[None, :]
-    if nama == "burung":  # bagian bawah tiang kayu memudar
-        ys, _ = np.where(a > .5); y1 = ys.max(); a = a * np.clip((y1 - np.arange(h)) / (0.10*h), 0, 1)[:, None]
+        a = a * np.clip(np.arange(h) / (0.05*h), 0, 1)[:, None] * np.clip((h - np.arange(h)) / (0.06*h), 0, 1)[:, None]
+        a = a * np.clip((w - np.arange(w)) / (0.14*w), 0, 1)[None, :]
     if nama == "kudanil":  # buang burung kuntul putih yang berdiri di depan kaki belakang
         rgb = im[...,:3].astype(int); ys, _ = np.where(a > .5)
         putih = (rgb.min(-1) > 170) & (rgb.max(-1)-rgb.min(-1) < 40) & (a > .5)
@@ -62,6 +60,12 @@ for nama in sys.argv[3:]:
     dn = np.clip((dc-lo)/(hi-lo+1e-6), 0, 1)
     tepi = np.clip(ndimage.distance_transform_edt(isi)/ (0.06*max(out.shape[:2])), 0, 1)
     dn = ndimage.gaussian_filter(dn*np.sqrt(tepi), 2)
+    if nama == "burung":  # tiang kayu diteruskan lurus ke bawah (serat kayu memanjang) agar keluar dari bingkai
+        yb = out.shape[0] - 1 - next(i for i, r in enumerate(out[::-1, :, 3]) if (r > 200).sum() > 0.3 * out.shape[1]) - 2
+        E = int(out.shape[0] * 1.6)
+        out = np.concatenate([out[:yb], np.repeat(out[yb:yb + 1], E, 0)], 0)
+        dn = np.concatenate([dn[:yb], np.repeat(dn[yb:yb + 1], E, 0)], 0)
+        print("tiang diperpanjang", E, "px dari baris", yb)
     Image.fromarray(out).save(f"{dst}/{nama}.png")
     Image.fromarray((dn*255).astype(np.uint8)).save(f"{dst}/{nama}-depth.png")
     print(nama, out.shape)

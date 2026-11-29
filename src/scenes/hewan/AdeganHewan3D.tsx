@@ -10,6 +10,17 @@ import { fontFamily } from "../../fonts";
 const MUNCUL = 5;
 
 /** Posisi foto latar per hewan, supaya kaki hewan berpijak di tanah pada foto (bukan di langit/pucuk pohon). */
+/**
+ * Hewan yang dipotong bersama tempat bertenggernya (batang pohon koala, tiang kayu burung):
+ * aset lebih tinggi dan digeser turun supaya batang/tiang keluar dari bawah bingkai.
+ * h = video panjang 16:9, v = Shorts 9:16.
+ */
+type Atur = { tinggi: number; lebarMaks: number; geserY: number };
+const KHUSUS: Partial<Record<string, { h: Atur; v: Atur }>> = {
+  koala: { h: { tinggi: 3.38, lebarMaks: 3.3, geserY: -0.85 }, v: { tinggi: 2.7, lebarMaks: 2.3, geserY: -0.25 } },
+  burung: { h: { tinggi: 5.2, lebarMaks: 3.3, geserY: -3.3 }, v: { tinggi: 3.81, lebarMaks: 2.0, geserY: -2.35 } },
+};
+
 /** geser balon suara di Shorts untuk hewan yang moncongnya di kanan atas */
 const GESER_BALON: Partial<Record<string, number>> = { serigala: -170, koala: 60 };
 /** idem untuk video panjang (16:9) */
@@ -59,12 +70,12 @@ export const AdeganHewan3D: React.FC<{ hewan: DataHewan; timing: TimingHewan; ve
         bersuara={timing.bersuara}
         muncul={MUNCUL}
         geserX={vertikal ? 0 : -1.75}
-        tinggi={(vertikal ? 1.95 : 2.45) * (hewan.id === "koala" ? 1.5 : 1)}
-        lebarMaks={hewan.id === "koala" ? (vertikal ? 2.5 : 3.3) : vertikal ? 2.0 : 3.2}
+        tinggi={(vertikal ? KHUSUS[hewan.id]?.v : KHUSUS[hewan.id]?.h)?.tinggi ?? (vertikal ? 1.95 : 2.45)}
+        lebarMaks={(vertikal ? KHUSUS[hewan.id]?.v : KHUSUS[hewan.id]?.h)?.lebarMaks ?? (vertikal ? 2.0 : 3.2)}
         zoom={vertikal ? 0.92 : 1}
         latarY={LATAR_Y[hewan.id]}
         tanpaBayangan={hewan.id === "koala" || hewan.id === "burung"}
-        geserY={hewan.id === "koala" ? (vertikal ? -0.6 : -0.5) : 0}
+        geserY={(vertikal ? KHUSUS[hewan.id]?.v : KHUSUS[hewan.id]?.h)?.geserY ?? 0}
       />
       <AbsoluteFill style={{ background: vignet }} />
       <Efek nama="pop" frame={MUNCUL} volume={0.4} />
