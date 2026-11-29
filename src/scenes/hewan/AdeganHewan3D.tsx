@@ -17,7 +17,7 @@ const MUNCUL = 5;
  */
 type Atur = { tinggi: number; lebarMaks: number; geserY: number };
 const KHUSUS: Partial<Record<string, { h: Atur; v: Atur }>> = {
-  koala: { h: { tinggi: 3.38, lebarMaks: 3.3, geserY: -0.85 }, v: { tinggi: 2.5, lebarMaks: 2.15, geserY: 0.05 } },
+  koala: { h: { tinggi: 4.9, lebarMaks: 3.3, geserY: -0.85 }, v: { tinggi: 3.62, lebarMaks: 2.2, geserY: 0.05 } },
   burung: { h: { tinggi: 5.2, lebarMaks: 3.3, geserY: -3.3 }, v: { tinggi: 3.81, lebarMaks: 2.0, geserY: -2.1 } },
 };
 

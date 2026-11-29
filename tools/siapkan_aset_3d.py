@@ -72,12 +72,34 @@ for nama in sys.argv[3:]:
         rng = np.random.default_rng(5); getar = ndimage.gaussian_filter1d(rng.normal(0, 1, Hh), 18)[:, None] * 0.012 * Ww
         kanan = kiri + lebar_b + getar
         m = np.clip((kanan - xx) / (0.018 * Ww), 0, 1) ** 1.5
-        y_top = 120 / 1920 * Hh  # puncak batang di foto: pudarkan perlahan (tidak ada garis potong)
-        batang_zona = np.clip((xx - (kiri - 0.02 * Ww)) / (0.04 * Ww), 0, 1)
-        bukan_koala = 1 - np.clip((a_hewan[y0:y1, x0:x1] - 0.3) / 0.4, 0, 1)
-        batang_zona = np.maximum(batang_zona, bukan_koala * np.clip((xx - (kiri - 0.12 * Ww)) / (0.03 * Ww), 0, 1))
-        puncak = 1 - batang_zona * (1 - np.clip((yy - y_top) / (0.28 * Hh), 0, 1) ** 1.5)
-        out[..., 3] = (out[..., 3] * m * puncak).astype(np.uint8)
+        out[..., 3] = (out[..., 3] * m).astype(np.uint8)
+        # batang diteruskan ke atas mengikuti kemiringannya (tekstur kulit kayu asli diulang per blok, bukan per baris)
+        # supaya keluar dari bingkai atas: tidak ada ujung batang yang terlihat
+        koala_a = a_hewan[y0:y1, x0:x1]
+        miring = ((593 - 1114) / 1515 * Ww) / ((1800 - 120) / 1920 * Hh)  # dx/dy tepi kiri batang
+        P = int(0.45 * Hh)  # tambahan kanvas di atas
+        ys0 = int(0.34 * Hh); B = int(0.22 * Hh)  # baris acuan (batang utuh) & tinggi blok yang diulang
+        baru = np.zeros((Hh + P, Ww, 4), np.uint8); baru[P:] = out
+        dn = np.concatenate([np.zeros((P, Ww)), dn], 0)
+        for yb in range(0, P + ys0):
+            yo = yb - P  # koordinat y lama (negatif = di atas kanvas lama)
+            k = (ys0 - yo) % (2 * B); ysrc = ys0 + (k if k < B else 2 * B - k)  # bolak-balik (cermin) agar tidak ada sambungan
+            geser = int(round(miring * (ysrc - yo)))
+            xs = np.arange(Ww); xsrc = np.clip(xs + geser, 0, Ww - 1)
+            baris = out[ysrc, xsrc].copy()
+            kiri_y = 1114/1515*Ww + (yo - 120/1920*Hh) * miring
+            ken = np.clip((xs - kiri_y + 0.03 * Ww) / (0.01 * Ww), 0, 1) * (baris[:, 3] / 255)
+            if yo >= 0:
+                lindung = koala_a[yo]  # koala tetap di depan batang
+                ken = ken * (1 - lindung)
+                lama = baru[yb].astype(float); al = ken[:, None]
+                baru[yb, :, :3] = (lama[:, :3] * (1 - al) + baris[:, :3] * al).astype(np.uint8)
+                baru[yb, :, 3] = np.maximum(lama[:, 3], ken * 255).astype(np.uint8)
+            else:
+                baru[yb, :, :3] = baris[:, :3]; baru[yb, :, 3] = (ken * 255).astype(np.uint8)
+            dn[yb] = np.where(ken > 0, dn[min(Hh + P - 1, P + ysrc)][xsrc], dn[yb])
+        out = baru
+        print("batang koala diperpanjang", P, "px ke atas; tinggi baru", out.shape[0])
     if nama == "burung":  # tiang kayu diteruskan lurus ke bawah (serat kayu memanjang) agar keluar dari bingkai
         yb = out.shape[0] - 1 - next(i for i, r in enumerate(out[::-1, :, 3]) if (r > 200).sum() > 0.3 * out.shape[1]) - 2
         E = int(out.shape[0] * 1.6)
