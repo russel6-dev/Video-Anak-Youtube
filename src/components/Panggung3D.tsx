@@ -55,38 +55,6 @@ const teksturBokeh = (() => {
   };
 })();
 
-/** Tekstur kulit batang eukaliptus (dibuat prosedural): belang memanjang krem-abu. */
-const teksturKulitKayu = (() => {
-  let t: THREE.Texture | null = null;
-  return () => {
-    if (t) return t;
-    const c = document.createElement("canvas");
-    c.width = 256;
-    c.height = 1024;
-    const g = c.getContext("2d")!;
-    g.fillStyle = "#A89478";
-    g.fillRect(0, 0, 256, 1024);
-    let s = 7;
-    const acak = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-    const warna = ["#D8CCB8", "#7E6C58", "#E3DACB", "#6F5E4C", "#C2B29A", "#94826C", "#B9A98F"];
-    for (let i = 0; i < 520; i++) {
-      g.fillStyle = warna[Math.floor(acak() * warna.length)];
-      g.globalAlpha = 0.25 + acak() * 0.5;
-      const x = acak() * 256;
-      const y = acak() * 1024;
-      g.beginPath();
-      g.ellipse(x, y, 3 + acak() * 14, 30 + acak() * 160, 0, 0, Math.PI * 2);
-      g.fill();
-    }
-    g.globalAlpha = 1;
-    t = new THREE.CanvasTexture(c);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(2, 3);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  };
-})();
-
 /** Foto habitat sebagai dinding latar jauh di belakang (bergeser lebih lambat = paralaks). */
 type WarnaLatar = { atas: string; bawah: string; rata: string };
 const warnaRata = (img: HTMLImageElement): WarnaLatar => {
@@ -164,7 +132,7 @@ const Bokeh: React.FC<{ jumlah: number; seed: number; warna: string }> = ({ juml
     return new Array(jumlah).fill(0).map(() => ({
       x: (acak() - 0.5) * 9,
       y: acak() * 4,
-      z: (acak() - 0.5) * 5,
+      z: -1.6 - acak() * 3, // selalu di belakang hewan, tidak pernah menutupi wajah/kaki
       r: 0.05 + acak() * 0.14,
       v: 0.002 + acak() * 0.004,
       f: acak() * 6.28,
@@ -209,10 +177,10 @@ export type Panggung3DProps = {
   lebarMaks?: number;
   /** posisi tepi bawah foto latar: atur supaya kaki hewan jatuh tepat di tanah pada foto */
   latarY?: number;
-  /** ranting tempat hewan bertengger (burung) */
-  ranting?: boolean;
-  /** batang pohon tegak yang dipeluk hewan (koala) */
-  batang?: boolean;
+  /** hewan tidak menapak tanah (memeluk batang / bertengger di tiang yang ikut terpotong dari foto) */
+  tanpaBayangan?: boolean;
+  /** geser naik/turun seluruh hewan (mis. koala + batang pohonnya keluar dari bingkai) */
+  geserY?: number;
 };
 
 export const Panggung3D: React.FC<Panggung3DProps> = ({
@@ -227,8 +195,8 @@ export const Panggung3D: React.FC<Panggung3DProps> = ({
   zoom = 1,
   lebarMaks = 3.4,
   latarY = -6,
-  ranting = false,
-  batang = false,
+  tanpaBayangan = false,
+  geserY = 0,
 }) => {
   const frame = useCurrentFrame();
   const { fps, width, height, durationInFrames } = useVideoConfig();
@@ -250,6 +218,7 @@ export const Panggung3D: React.FC<Panggung3DProps> = ({
   const naik = interpolate(masuk, [0, 1], [-3, 0]);
   const loncat = aktif ? Math.abs(Math.sin((frame - (bersuara?.[0] ?? 0)) / 5)) * 0.035 : 0;
   const skala = masuk * (1 + 0.08 * kuatSuara);
+  const [ukuran, setUkuran] = useState({ t: tinggi, lebar: tinggi });
   const [warna, setWarna] = useState<WarnaLatar>({ atas: "#FFFFFF", bawah: "#8D6E63", rata: "#FFFFFF" });
 
   return (
@@ -262,41 +231,27 @@ export const Panggung3D: React.FC<Panggung3DProps> = ({
       <directionalLight position={[3, 3, -4]} intensity={1.4} color="#E3F2FD" />
       <LatarFoto src={latar} lebar={28} z={-9} y={latarY} putar={sudut} onWarna={setWarna} />
       <Bokeh jumlah={26} seed={hewan.length * 77} warna={warnaBokeh} />
-      <group position={[geserX, naik + loncat, 0]} rotation={[0, toleh, 0]} scale={[skala * napas, skala / napas, skala]}>
-        {batang && (
-          <mesh
-            position={[tinggi * 0.33, tinggi * 0.5, tinggi * 0.07]}
-            rotation={[0, 0, -0.15]}
-          >
-            <cylinderGeometry args={[tinggi * 0.12, tinggi * 0.14, 14, 32]} />
-            <meshStandardMaterial map={teksturKulitKayu()} roughness={0.85} />
-          </mesh>
-        )}
-        {!batang && (<>
-        {/* bayangan kontak: elips lembut berdiri tepat di belakang kaki (kamera hampir sejajar tanah,
-            jadi bayangan di "lantai" hanya terlihat sebagai garis) */}
-        <mesh position={[0, tinggi * 0.06, -0.06]} scale={[1, 1 - loncat * 3, 1]}>
-          <planeGeometry args={[Math.min(tinggi * 1.25, lebarMaks * 1.02), tinggi * 0.2]} />
-          <meshBasicMaterial map={teksturBayangan()} transparent depthWrite={false} opacity={0.85} />
-        </mesh>
-        <mesh position={[0, tinggi * 0.035, -0.05]}>
-          <planeGeometry args={[Math.min(tinggi * 0.85, lebarMaks * 0.75), tinggi * 0.07]} />
-          <meshBasicMaterial map={teksturBayangan()} transparent depthWrite={false} opacity={0.9} />
-        </mesh>
-        </>)}
-        {ranting && (
-          <group position={[0.15, 0.035, 0.0]} rotation={[0, 0.25, Math.PI / 2 + 0.07]}>
-            <mesh>
-              <cylinderGeometry args={[0.05, 0.075, lebarMaks * 1.6, 16]} />
-              <meshStandardMaterial color="#6D4C41" roughness={0.95} />
+      <group position={[geserX, geserY + naik + loncat, 0]} rotation={[0, toleh, 0]} scale={[skala * napas, skala / napas, skala]}>
+        {!tanpaBayangan && (
+          <>
+            {/* bayangan kontak: elips lembut berdiri tepat di belakang kaki, selebar hewan sebenarnya
+                (kamera hampir sejajar tanah, jadi bayangan di "lantai" hanya terlihat sebagai garis) */}
+            <mesh position={[0, ukuran.t * 0.05, -0.06]} scale={[1, 1 - loncat * 3, 1]}>
+              <planeGeometry args={[ukuran.lebar * 1.12, ukuran.t * 0.2]} />
+              <meshBasicMaterial map={teksturBayangan()} transparent depthWrite={false} opacity={0.8} />
             </mesh>
-            <mesh position={[0.04, lebarMaks * 0.3, 0.02]} rotation={[0, 0, 0.6]}>
-              <cylinderGeometry args={[0.018, 0.03, 0.45, 10]} />
-              <meshStandardMaterial color="#795548" roughness={0.95} />
+            <mesh position={[0, ukuran.t * 0.03, -0.05]}>
+              <planeGeometry args={[ukuran.lebar * 0.85, ukuran.t * 0.07]} />
+              <meshBasicMaterial map={teksturBayangan()} transparent depthWrite={false} opacity={0.85} />
             </mesh>
-          </group>
+            {/* oklusi di depan: menggelapkan tepat di titik kaki/badan menyentuh tanah */}
+            <mesh position={[0, 0, ukuran.t * kedalaman + 0.03]}>
+              <planeGeometry args={[ukuran.lebar * 0.95, ukuran.t * 0.06]} />
+              <meshBasicMaterial map={teksturBayangan()} transparent depthWrite={false} opacity={0.45} />
+            </mesh>
+          </>
         )}
-        <Hewan3D id={hewan} tinggi={tinggi} kedalaman={kedalaman} lebarMaks={lebarMaks} />
+        <Hewan3D id={hewan} tinggi={tinggi} kedalaman={kedalaman} lebarMaks={lebarMaks} onUkuran={setUkuran} />
       </group>
     </ThreeCanvas>
   );

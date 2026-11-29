@@ -11,17 +11,15 @@ for nama in sys.argv[3:]:
     im = np.asarray(Image.open(f"{src}/{nama}.png")).copy()
     d = np.asarray(Image.open(f"{src}/{nama}-depth.png")).astype(float)/255
     a = im[...,3].astype(float)/255
-    if nama == "panda":  # daun bambu di depan ikut, supaya badan panda tidak bolong
-        ys, xs = np.where(a > .5); dk = np.zeros_like(d); y0 = ys.min()+150
-        x0, x1 = max(0, xs.min()-120), xs.max()+120
-        dk[y0:, x0:x1] = np.clip((d[y0:, x0:x1]-0.55)/0.15, 0, 1); a = np.maximum(a, dk)
-    if nama == "koala":  # tiang yang dipeluk koala ikut (dekat kamera), ujung bawahnya memudar
-        dk = np.clip((d-0.45)/0.12, 0, 1); ys, xs = np.where(a > .5)
-        dk[: ys.min()+int(0.12*(ys.max()-ys.min()))] = 0
-        a = np.maximum(a, dk)
+    if nama in ("koala", "burung"):  # batang pohon / tiang tempat hewan bertengger ikut dipotong (dekat kamera)
+        a = np.maximum(a, np.clip((d - 0.33) / 0.06, 0, 1))
     keep = ndimage.binary_dilation(terbesar(a > .5), iterations=3); a = np.where(keep, a, 0)
-    if nama in ("koala", "panda"):  # ujung bawah (tiang / tumpukan bambu) memudar, tidak terpotong lurus
-        h = a.shape[0]; ramp = np.clip((h - np.arange(h)) / (0.14*h), 0, 1)[:, None]; a = a * ramp
+    h, w = a.shape
+    if nama == "koala":  # batang keluar dari bingkai: ujung atas, bawah & tepi kanan memudar
+        a = a * np.clip(np.arange(h) / (0.05*h), 0, 1)[:, None] * np.clip((h - np.arange(h)) / (0.10*h), 0, 1)[:, None]
+        a = a * np.clip((w - np.arange(w)) / (0.05*w), 0, 1)[None, :]
+    if nama == "burung":  # bagian bawah tiang kayu memudar
+        ys, _ = np.where(a > .5); y1 = ys.max(); a = a * np.clip((y1 - np.arange(h)) / (0.10*h), 0, 1)[:, None]
     if nama == "kudanil":  # buang burung kuntul putih yang berdiri di depan kaki belakang
         rgb = im[...,:3].astype(int); ys, _ = np.where(a > .5)
         putih = (rgb.min(-1) > 170) & (rgb.max(-1)-rgb.min(-1) < 40) & (a > .5)

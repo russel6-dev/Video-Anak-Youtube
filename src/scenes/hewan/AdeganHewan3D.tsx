@@ -12,6 +12,8 @@ const MUNCUL = 5;
 /** Posisi foto latar per hewan, supaya kaki hewan berpijak di tanah pada foto (bukan di langit/pucuk pohon). */
 /** geser balon suara di Shorts untuk hewan yang moncongnya di kanan atas */
 const GESER_BALON: Partial<Record<string, number>> = { serigala: -170, koala: 60 };
+/** idem untuk video panjang (16:9) */
+const GESER_BALON_H: Partial<Record<string, number>> = { serigala: 70, burung: 40 };
 
 const LATAR_Y: Partial<Record<string, number>> = {
   anjing: -4.05,
@@ -57,12 +59,12 @@ export const AdeganHewan3D: React.FC<{ hewan: DataHewan; timing: TimingHewan; ve
         bersuara={timing.bersuara}
         muncul={MUNCUL}
         geserX={vertikal ? 0 : -1.75}
-        tinggi={vertikal ? 1.95 : 2.45}
-        lebarMaks={vertikal ? 2.0 : 3.2}
+        tinggi={(vertikal ? 1.95 : 2.45) * (hewan.id === "koala" ? 1.5 : 1)}
+        lebarMaks={hewan.id === "koala" ? (vertikal ? 2.5 : 3.3) : vertikal ? 2.0 : 3.2}
         zoom={vertikal ? 0.92 : 1}
         latarY={LATAR_Y[hewan.id]}
-        ranting={hewan.id === "burung"}
-        batang={hewan.id === "koala"}
+        tanpaBayangan={hewan.id === "koala" || hewan.id === "burung"}
+        geserY={hewan.id === "koala" ? (vertikal ? -0.6 : -0.5) : 0}
       />
       <AbsoluteFill style={{ background: vignet }} />
       <Efek nama="pop" frame={MUNCUL} volume={0.4} />
@@ -75,7 +77,7 @@ export const AdeganHewan3D: React.FC<{ hewan: DataHewan; timing: TimingHewan; ve
       <div
         style={{
           position: "absolute",
-          left: vertikal ? 600 + (GESER_BALON[hewan.id] ?? 0) : 790,
+          left: vertikal ? 600 + (GESER_BALON[hewan.id] ?? 0) : 790 + (GESER_BALON_H[hewan.id] ?? 0),
           top: vertikal ? 445 : 12,
           opacity: frame >= mulaiSuara ? 1 : 0,
         }}

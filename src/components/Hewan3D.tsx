@@ -71,7 +71,9 @@ export const Hewan3D: React.FC<{
   segmen?: number;
   /** lebar maksimum; hewan yang memanjang (mis. kuda nil) otomatis dikecilkan */
   lebarMaks?: number;
-}> = ({ id, tinggi, kedalaman = 0.22, segmen = 220, lebarMaks = Infinity }) => {
+  /** melaporkan tinggi & lebar sebenarnya (untuk ukuran bayangan) */
+  onUkuran?: (u: { t: number; lebar: number }) => void;
+}> = ({ id, tinggi, kedalaman = 0.22, segmen = 220, lebarMaks = Infinity, onUkuran }) => {
   const [aset, setAset] = useState<Aset | null>(null);
   const advance = useThree((s) => s.advance);
   const [handle] = useState(() => delayRender(`Memuat hewan 3D ${id}`));
@@ -92,14 +94,19 @@ export const Hewan3D: React.FC<{
     requestAnimationFrame(() => continueRender(handle));
   }, [aset, handle, advance]);
 
+  const tEf = aset ? Math.min(tinggi, lebarMaks / aset.rasio) : 0;
+  useEffect(() => {
+    if (aset && onUkuran) onUkuran({ t: tEf, lebar: tEf * aset.rasio });
+  }, [aset, tEf, onUkuran]);
+
   const material = useMemo(
     () =>
       aset
         ? new THREE.MeshStandardMaterial({
             map: aset.tekstur,
             transparent: true,
-            alphaTest: 0.35,
-            roughness: 0.92,
+            alphaTest: 0.1,
+            roughness: 1,
             metalness: 0,
             side: THREE.DoubleSide,
           })
