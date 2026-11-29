@@ -13,6 +13,10 @@ for nama in sys.argv[3:]:
     a = im[...,3].astype(float)/255
     if nama in ("koala", "burung"):  # batang pohon / tiang tempat hewan bertengger ikut dipotong (dekat kamera)
         a = np.maximum(a, np.clip((d - 0.33) / 0.06, 0, 1))
+    if nama == "panda":  # bambu yang dipegang & menempel di badan ikut (dekat kamera), lubang di badan ditutup
+        dekat = ndimage.binary_dilation(a > .5, iterations=45)
+        a = np.maximum(a, np.clip((d - 0.5) / 0.08, 0, 1) * dekat)
+        a = np.maximum(a, ndimage.binary_fill_holes(ndimage.binary_closing(np.pad(a > .5, 120), iterations=110)[120:-120, 120:-120]).astype(float))
     keep = ndimage.binary_dilation(terbesar(a > .5), iterations=3); a = np.where(keep, a, 0)
     h, w = a.shape
     if nama == "koala":  # batang keluar dari bingkai: ujung atas, bawah & tepi kanan memudar
@@ -66,8 +70,10 @@ for nama in sys.argv[3:]:
         lebar_b = (400 + 160 * yy / Hh) / 1515 * Ww
         rng = np.random.default_rng(5); getar = ndimage.gaussian_filter1d(rng.normal(0, 1, Hh), 18)[:, None] * 0.012 * Ww
         kanan = kiri + lebar_b + getar
-        m = np.clip((kanan - xx) / (0.012 * Ww), 0, 1)
-        puncak = np.where(xx > 0.62 * Ww, np.clip(yy / (0.16 * Hh), 0, 1), 1)
+        m = np.clip((kanan - xx) / (0.03 * Ww), 0, 1)
+        y_top = 120 / 1920 * Hh  # puncak batang di foto: pudarkan perlahan (tidak ada garis potong)
+        batang_zona = np.clip((xx - (kiri - 0.02 * Ww)) / (0.04 * Ww), 0, 1)
+        puncak = 1 - batang_zona * (1 - np.clip((yy - y_top) / (0.28 * Hh), 0, 1) ** 1.5)
         out[..., 3] = (out[..., 3] * m * puncak).astype(np.uint8)
     if nama == "burung":  # tiang kayu diteruskan lurus ke bawah (serat kayu memanjang) agar keluar dari bingkai
         yb = out.shape[0] - 1 - next(i for i, r in enumerate(out[::-1, :, 3]) if (r > 200).sum() > 0.3 * out.shape[1]) - 2
