@@ -3,7 +3,6 @@ import { Composition } from "remotion";
 import { BelajarWarna, type BelajarWarnaProps } from "./BelajarWarna";
 import { BelajarHewan, type BelajarHewanProps } from "./BelajarHewan";
 import { DAFTAR_HEWAN } from "./data/hewan";
-import { Panggung3D } from "./components/Panggung3D";
 import { ShortHewan, timelineShort } from "./ShortHewan";
 import { buatTimeline } from "./data/timeline";
 import { buatTimelineHewan } from "./data/timeline-hewan";
@@ -63,16 +62,6 @@ export const RemotionRoot: React.FC = () => {
           defaultProps={{ id: h.id, pakaiMusik: true }}
         />
       ))}
-      {/* Uji tampilan hewan 3D (sementara, untuk pratinjau) */}
-      <Composition
-        id="Uji3D"
-        component={Panggung3D}
-        width={1920}
-        height={1080}
-        fps={FPS}
-        durationInFrames={240}
-        defaultProps={{ hewan: "anjing", latar: "latar3d/uji.jpg", bersuara: [120, 190] as [number, number] }}
-      />
     </>
   );
 };
